@@ -122,13 +122,11 @@ async function asignarRolComprador(guild, userId, totalDinero) {
     const member = await guild.members.fetch(userId).catch(() => null);
     if (!member) return;
 
-    // Dar rol base si no tiene ninguno de comprador
     const rolBase = '1477848696614817905';
     if (!member.roles.cache.has(rolBase)) {
       await member.roles.add(rolBase).catch(() => {});
     }
 
-    // Determinar el rol más alto que le corresponde
     let rolObjetivo = null;
     if (totalDinero >= 2000) rolObjetivo = '1477849576160493609';
     else if (totalDinero >= 500) rolObjetivo = '1477849302452666419';
@@ -138,7 +136,6 @@ async function asignarRolComprador(guild, userId, totalDinero) {
       await member.roles.add(rolObjetivo).catch(() => {});
     }
 
-    // Quitar roles de menor nivel si tiene uno más alto
     const rolesAQuitar = ['1477848696614817905', '1477848925183676487', '1477849302452666419', '1477849576160493609']
       .filter(id => id !== rolObjetivo && member.roles.cache.has(id) && (rolObjetivo ? true : false));
 
@@ -238,7 +235,7 @@ async function calcularPrecio(paisKey, cantidad, producto, tipo = 'producto_a_di
     } else if (paisKey === 'argentina') {
       totalUSDT *= 1.035;
     } else if (paisKey === 'ltc') {
-      totalUSDT *= 1.035; // 3.5% extra para LTC
+      totalUSDT *= 1.035;
     } else if (pais.moneda === 'USD' && paisKey !== 'global') {
       totalUSDT *= 1.05;
     } else if (pais.moneda === 'EUR') {
@@ -498,6 +495,48 @@ Pago Móvil
     return;
   }
 
+  if (message.content === '!enviar-grupos' && message.member?.permissions.has(PermissionFlagsBits.Administrator)) {
+    const canal = client.channels.cache.get('1470957026606846013');
+    if (!canal) return message.reply('Canal no encontrado');
+
+    const banner = 'https://cdn.discordapp.com/attachments/1471302813031071784/1484331238125867099/standard_12.gif?ex=6b1150f0&is=6b0fff70&hm=ecf2ffcd079f642b9ffa92fcc62de1a81ed804c46b84f7aa3b521816bbdd0430';
+
+    const texto = `_ _   ✦     .     　⁺ 　 .     ✧     .     　⁺ 　 .     ⊹       .     　⁺ 　 .     ✦     .
+⤷                              ★   ¡GRUPOS / GROUPS!
+
+:pinkarrow:  **Grupos disponibles:**
+
+**➜ [ＢＬＡＣＫ ＣＡＴ＄ ＵＧC](https://www.roblox.com/communities/15119364/C#!/about)
+➜ [ANIME UGC’S CREATOR](https://www.roblox.com/communities/35619576/ANIME-UGC-S-CREATOR#!/about)
+➜ [Comunidad Celestial RBLX](https://www.roblox.com/communities/34564860/Comunidad-Celestial-RBLX#!/about)
+➜ [Gorra Shop](https://www.roblox.com/communities/13080841/Gorra-Shop#!/about)
+➜ [nxtrnd](https://www.roblox.com/communities/33422152/nxtrnd#!/about)
+➜ [Random Island](https://www.roblox.com/communities/33332820/Random-Island#!/about)
+➜ [One Ugc man](https://www.roblox.com/communities/35816914/One-Ugc-man#!/about)
+➜ [Really..?!](https://www.roblox.com/communities/35826008/Really#!/about)
+➜ [Anime ugccs](https://www.roblox.com/communities/578297005/Anime-ugccs#!/about)
+➜ [#SeIfMade Ent](https://www.roblox.com/communities/33707960/SeIfMade-Ent#!/about)
+➜ [drowsing](https://www.roblox.com/communities/35399081/drowsing#!/about)
+➜ [AnimeFACTORY1](https://www.roblox.com/communities/809551446/AnimeFACTORY1#!/about)
+➜ [UGC Bundle Shop](https://www.roblox.com/communities/567256399/UGC-Bundle-Shop#!/about)**
+**➜ [Tactical-cool](https://www.roblox.com/communities/608833450/tactical-cool#!/about)**
+
+_ _   ✦     .     　⁺ 　 .     ✧     .     　⁺ 　 .     ⊹       .     　⁺ 　 .     ✦     
+👉 Hacer click para que te lleve a los grupos`;
+
+    await canal.send({ content: banner });
+
+    const embed = new EmbedBuilder()
+      .setColor(0xFF69B4)
+      .setDescription(texto)
+      .setFooter({ text: 'Haiden Store' });
+
+    await canal.send({ embeds: [embed] });
+
+    await message.reply('✅ Mensaje de grupos enviado correctamente');
+    return;
+  }
+
   if (message.channel.id === CLOSED_TICKETS_LOG_CHANNEL && message.author.bot && message.embeds.length) {
     const embed = message.embeds[0];
     if (embed.title && embed.title.toLowerCase().includes('ticket closed')) {
@@ -548,7 +587,7 @@ Pago Móvil
             { name: '🔖 Referencia', value: `\`${ticketName}\``, inline: true },
             { name: '📦 Compra', value: producto, inline: true },
             { name: '💎 Cantidad', value: cantidadTexto, inline: true },
-            { name: '💵 Precio', value: `${precioUSDT.toFixed(2)} USDT`, inline: true },
+            { name: '💵 Precio', value: `${precio}\n(${precioUSDT.toFixed(2)} USDT)`, inline: true },
             { name: '🏆 Rango', value: rol.nombre, inline: true },
             { name: '📊 Progreso', value: `${progressBar}\n${faltante}` }
           )
@@ -560,7 +599,7 @@ Pago Móvil
       try {
         const user = await client.users.fetch(userId);
         await user.send({
-          content: `✅ **Tu ticket ha sido cerrado**\n\nHola <@${userId}>, tu ticket en **Haiden Store** ha sido procesado.\n\n🔖 **Referencia:** \`${ticketName}\`\n📦 **Producto:** ${producto}\n💎 **Cantidad:** ${cantidad ? cantidad.toLocaleString() : 'N/A'}\n💵 **Precio:** ${precioUSDT.toFixed(2)} USDT\n📅 **Fecha de cierre:** ${new Date().toLocaleString('es-AR')}\n\nGracias por tu compra ❤️`
+          content: `✅ **Tu ticket ha sido cerrado**\n\nHola <@${userId}>, tu ticket en **Haiden Store** ha sido procesado.\n\n🔖 **Referencia:** \`${ticketName}\`\n📦 **Producto:** ${producto}\n💎 **Cantidad:** ${cantidad ? cantidad.toLocaleString() : 'N/A'}\n💵 **Precio:** ${precio} (${precioUSDT.toFixed(2)} USDT)\n📅 **Fecha de cierre:** ${new Date().toLocaleString('es-AR')}\n\nGracias por tu compra ❤️`
         });
       } catch (e) {}
 
@@ -781,7 +820,7 @@ client.on('interactionCreate', async interaction => {
           { name: '👤 Cliente', value: usuario ? `<@${usuario.id}>` : cliente, inline: true },
           { name: '🔖 Referencia', value: `\`${referencia}\``, inline: true },
           { name: '📦 Compra', value: compra, inline: true },
-          { name: '💵 Precio', value: `${precioUSDT.toFixed(2)} USDT`, inline: true },
+          { name: '💵 Precio', value: `${precio}\n(${precioUSDT.toFixed(2)} USDT)`, inline: true },
           { name: '📊 Progreso', value: `${progressBar}\n${faltante}` }
         )
         .setFooter({ text: FOOTER })
@@ -792,7 +831,7 @@ client.on('interactionCreate', async interaction => {
     if (usuario) {
       try {
         await usuario.send({
-          content: `✅ **Compra registrada**\n\nHola <@${usuario.id}>, se ha registrado tu compra en **Haiden Store**.\n\n📦 **Producto:** ${compra}\n💵 **Precio:** ${precioUSDT.toFixed(2)} USDT\n🔖 **Referencia:** \`${referencia}\`\n\nGracias por tu compra ❤️`
+          content: `✅ **Compra registrada**\n\nHola <@${usuario.id}>, se ha registrado tu compra en **Haiden Store**.\n\n📦 **Producto:** ${compra}\n💵 **Precio:** ${precio} (${precioUSDT.toFixed(2)} USDT)\n🔖 **Referencia:** \`${referencia}\`\n\nGracias por tu compra ❤️`
         });
       } catch (e) {}
     }
