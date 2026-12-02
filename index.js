@@ -53,7 +53,7 @@ const GROUPS = [
 ];
 
 const PAISES = {
-  global:          { nombre: 'Global',              flag: '🌐', moneda: 'USD',  fiat: null, datos: 'Global / PayPal, Remitly, Revolut, AstroPay y Global66' },
+  global:          { nombre: 'Global',              flag: '🌐', moneda: 'USD',  fiat: null, datos: 'Crypto / Binance' },
   ltc:             { nombre: 'LTC',                 flag: '🪙', moneda: 'LTC',  fiat: null, datos: 'LTC' },
   usdt_binance:    { nombre: 'USDT (Binance ID)',   flag: '💵', moneda: 'USDT', fiat: null, datos: 'Binance ID' },
   usdt_bep20:      { nombre: 'USDT (BEP-20)',       flag: '💵', moneda: 'USDT', fiat: null, datos: 'BEP-20' },
@@ -121,29 +121,12 @@ async function asignarRolComprador(guild, userId, totalDinero) {
   try {
     const member = await guild.members.fetch(userId).catch(() => null);
     if (!member) return;
-
-    // Primero dar rol base si no tiene ninguno
-    const rolBase = ROLES_COMPRADORES.find(r => r.min === 0);
-    if (rolBase && !member.roles.cache.has(rolBase.id)) {
-      await member.roles.add(rolBase.id).catch(() => {});
-    }
-
-    // Luego asignar el rol más alto que corresponda
-    let rolAsignar = null;
-    if (totalDinero >= 2000) rolAsignar = ROLES_COMPRADORES.find(r => r.min === 2000);
-    else if (totalDinero >= 500) rolAsignar = ROLES_COMPRADORES.find(r => r.min === 500);
-    else if (totalDinero >= 101) rolAsignar = ROLES_COMPRADORES.find(r => r.min === 101);
-
-    if (rolAsignar && !member.roles.cache.has(rolAsignar.id)) {
-      await member.roles.add(rolAsignar.id).catch(() => {});
-    }
-
-    // Quitar roles inferiores si tiene uno más alto
+    const rol = ROLES_COMPRADORES.find(r => totalDinero >= r.min);
+    if (!rol) return;
     for (const r of ROLES_COMPRADORES) {
-      if (member.roles.cache.has(r.id) && rolAsignar && r.min < rolAsignar.min) {
-        await member.roles.remove(r.id).catch(() => {});
-      }
+      if (member.roles.cache.has(r.id) && r.id !== rol.id) await member.roles.remove(r.id).catch(() => {});
     }
+    if (!member.roles.cache.has(rol.id)) await member.roles.add(rol.id);
   } catch (e) {}
 }
 
@@ -197,13 +180,6 @@ async function getBinanceP2PPrice(fiat) {
   } catch { return null; }
 }
 
-async function getLTCPrice() {
-  try {
-    const res = await axios.get('https://api.binance.com/api/v3/ticker/price?symbol=LTCUSDT');
-    return parseFloat(res.data.price);
-  } catch { return 43; } // fallback
-}
-
 function getPrecioBase(producto, cantidad) {
   if (producto === 'pavos') return 5.82;
   const m = METODOS_ROBUX[producto];
@@ -228,10 +204,6 @@ async function calcularPrecio(paisKey, cantidad, producto, tipo = 'producto_a_di
 
     if (paisKey === 'panama' || paisKey === 'ecuador') {
       totalUSDT *= 1.08;
-    } else if (paisKey === 'venezuela') {
-      totalUSDT *= 1.13; // 13%
-    } else if (paisKey === 'argentina') {
-      totalUSDT *= 1.035; // 3.5%
     } else if (paisKey === 'ltc') {
       totalUSDT *= 1.02; // 2% extra para LTC
     } else if (pais.moneda === 'USD' && paisKey !== 'global') {
@@ -243,11 +215,7 @@ async function calcularPrecio(paisKey, cantidad, producto, tipo = 'producto_a_di
     }
 
     precioLocal = totalUSDT;
-    if (paisKey === 'ltc') {
-      const ltcPrice = await getLTCPrice();
-      precioLocal = totalUSDT / ltcPrice;
-      moneda = 'LTC';
-    } else if (pais.fiat) {
+    if (pais.fiat) {
       const tasa = await getBinanceP2PPrice(pais.fiat);
       if (tasa) precioLocal = totalUSDT * tasa;
     } else if (pais.moneda === 'EUR') {
@@ -264,10 +232,6 @@ async function calcularPrecio(paisKey, cantidad, producto, tipo = 'producto_a_di
 
     if (paisKey === 'panama' || paisKey === 'ecuador') {
       dineroUSDT /= 1.08;
-    } else if (paisKey === 'venezuela') {
-      dineroUSDT /= 1.13;
-    } else if (paisKey === 'argentina') {
-      dineroUSDT /= 1.035;
     } else if (paisKey === 'ltc') {
       dineroUSDT /= 1.02;
     } else if (pais.moneda === 'USD' && paisKey !== 'global') {
@@ -283,6 +247,7 @@ async function calcularPrecio(paisKey, cantidad, producto, tipo = 'producto_a_di
     precioLocal = cantidad;
   }
 
+  // Global y algunos casos muestran USD
   if (paisKey === 'global' || paisKey === 'ecuador' || paisKey === 'panama') {
     moneda = 'USD';
   }
@@ -588,7 +553,7 @@ Pago Móvil
 
   if (command === 'cantidad' && sesion.paso === 'cantidad') {
     const cant = parseInt(args[0]);
-    if (!cant || cant < 1) return message.reply(`${EMOJI_RED} Escribí una cantidad válida.\nEjemplo: \`!cantidad (número)\``);
+    if (!cant || cant < 1) return message.reply(`${EMOJI_RED} Escribí una cantidad válida.`);
     sesion.cantidad = cant;
 
     if (sesion.producto === 'pavos') {
@@ -598,24 +563,24 @@ Pago Móvil
 
     if (sesion.producto === 'regalo') {
       sesion.paso = 'juego';
-      await message.reply(`${EMOJI_VERI} Cantidad guardada.\n\nAhora escribí el nombre del juego:\n\`!juego (Nombre del juego)\``);
+      await message.reply(`${EMOJI_VERI} Cantidad guardada.\n\nAhora escribí el nombre del juego:\n\`!juego Adopt Me\``);
     } else {
       sesion.paso = 'usuario';
-      await message.reply(`${EMOJI_VERI} Cantidad guardada.\n\nAhora escribí tu usuario de Roblox:\n\`!usuario (TuUsuario)\``);
+      await message.reply(`${EMOJI_VERI} Cantidad guardada.\n\nAhora escribí tu usuario de Roblox:\n\`!usuario tunombre\``);
     }
   }
 
   if (command === 'juego' && sesion.paso === 'juego') {
     const juego = args.join(' ');
-    if (!juego) return message.reply(`${EMOJI_RED} Escribí el nombre del juego.\nEjemplo: \`!juego (Nombre del juego)\``);
+    if (!juego) return message.reply(`${EMOJI_RED} Escribí el nombre del juego.`);
     sesion.juego = juego;
     sesion.paso = 'usuario';
-    await message.reply(`${EMOJI_VERI} Juego guardado.\n\nAhora escribí tu usuario de Roblox:\n\`!usuario (TuUsuario)\``);
+    await message.reply(`${EMOJI_VERI} Juego guardado.\n\nAhora escribí tu usuario de Roblox:\n\`!usuario tunombre\``);
   }
 
   if (command === 'usuario' && (sesion.paso === 'usuario' || sesion.paso === 'confirmar')) {
     const usuario = args[0];
-    if (!usuario) return message.reply(`${EMOJI_RED} Escribí tu usuario.\nEjemplo: \`!usuario (TuUsuario)\``);
+    if (!usuario) return message.reply(`${EMOJI_RED} Escribí tu usuario.`);
 
     const robloxData = await getRobloxUserData(usuario);
     if (!robloxData) return message.reply(`${EMOJI_RED} Usuario de Roblox no encontrado.`);
@@ -634,7 +599,7 @@ Pago Móvil
         `**Username:** ${robloxData.username}\n` +
         `**Display Name:** ${robloxData.displayName}\n\n` +
         `**Usuarios en la lista:** ${sesion.usuarios.join(', ')}\n\n` +
-        `Podés agregar más usuarios con \`!usuario (OtroUsuario)\`\n\n` +
+        `Podés agregar más usuarios con \`!usuario otro usuario\`\n\n` +
         `Cuando termines, escribí:\n\`!precio automatico\``
       )
       .setFooter({ text: FOOTER });
@@ -684,7 +649,7 @@ client.on('interactionCreate', async interaction => {
 
         sesion.paso = 'cantidad';
         await interaction.update({
-          content: `${EMOJI_VERI} Producto: **${producto.nombre}**\n\nEscribí la cantidad:\n\`!cantidad (número)\``,
+          content: `${EMOJI_VERI} Producto: **${producto.nombre}**\n\nEscribí la cantidad:\n\`!cantidad 1000\``,
           components: []
         });
       }
