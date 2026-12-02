@@ -10,14 +10,15 @@ const PREFIX = '!';
 const VOUCH_CHANNEL_ID = '1574971863287992350';
 const CLOSED_TICKETS_LOG_CHANNEL = '1575184096882073600';
 const COMPRAS_FILE = './compras.json';
+const PEDIDOS_FILE = './pedidos.json';
 
 const sesiones = new Map();
 
 const ROLES_COMPRADORES = [
-  { id: '1477849576160493609', min: 2000 },
-  { id: '1477849302452666419', min: 500 },
-  { id: '1477848925183676487', min: 101 },
-  { id: '1477848696614817905', min: 0 }
+  { id: '1477849576160493609', min: 2000, nombre: 'Clientes Adinerados 2000$+' },
+  { id: '1477849302452666419', min: 500, nombre: 'Clientes Elites 500$+' },
+  { id: '1477848925183676487', min: 101, nombre: 'Clientes Exclusivos 101$+' },
+  { id: '1477848696614817905', min: 0, nombre: 'Clientes Regulares <100$' }
 ];
 
 const EMOJI_VERI = '<a:EMOJIVERI:1574998893689577523>';
@@ -30,6 +31,9 @@ const EMOJI_FELIZ = '<a:feliz:1502438386286329886>';
 const EMOJI_MONEY = '💸';
 const EMOJI_BAGS = '🛍️';
 const EMOJI_FIRE = '<a:bluefire:1472319351335030998>';
+
+const HEADER = '✵•.¸,✵°✵.｡.✰ ℍ𝕒𝕚𝕕𝕖𝕟 𝕊𝕥𝕠𝕣𝕖 🌙 ✰.｡.✵°✵,¸.•✵´';
+const FOOTER = 'ʜᴀɪᴅᴇɴ ꜱᴛᴏʀᴇ 🌙';
 
 const GROUPS = [
   { id: 35619576, name: "ANIME UGC'S CREATOR", requiredDays: 15, url: "https://www.roblox.com/groups/35619576" },
@@ -49,38 +53,41 @@ const GROUPS = [
 ];
 
 const PAISES = {
-  global:     { nombre: 'Global',     flag: '🌐', moneda: 'USDT', fiat: null, datos: 'Binance ID / Crypto' },
-  colombia:   { nombre: 'Colombia',   flag: '🇨🇴', moneda: 'COP',  fiat: 'COP', datos: 'Nequi / Bancolombia' },
-  mexico:     { nombre: 'México',     flag: '🇲🇽', moneda: 'MXN',  fiat: 'MXN', datos: 'Transferencia / Oxxo' },
-  peru:       { nombre: 'Perú',       flag: '🇵🇪', moneda: 'PEN',  fiat: 'PEN', datos: 'Yape / Plin / BCP' },
-  argentina:  { nombre: 'Argentina',  flag: '🇦🇷', moneda: 'ARS',  fiat: 'ARS', datos: 'Mercado Pago / Transferencia' },
-  chile:      { nombre: 'Chile',      flag: '🇨🇱', moneda: 'CLP',  fiat: 'CLP', datos: 'Banco Estado / Santander' },
-  ecuador:    { nombre: 'Ecuador',    flag: '🇪🇨', moneda: 'USD',  fiat: null, datos: 'Banco Pichincha' },
-  uruguay:    { nombre: 'Uruguay',    flag: '🇺🇾', moneda: 'UYU',  fiat: null, datos: 'Prex' },
-  europa:     { nombre: 'Europa',     flag: '🇪🇺', moneda: 'EUR',  fiat: null, datos: 'Bizum / Transferencia' },
-  panama:     { nombre: 'Panamá',     flag: '🇵🇦', moneda: 'USD',  fiat: null, datos: 'Yappy' },
-  eeuu:       { nombre: 'Estados Unidos', flag: '🇺🇸', moneda: 'USD', fiat: null, datos: 'Zelle / CashApp' },
-  nicaragua:  { nombre: 'Nicaragua',  flag: '🇳🇮', moneda: 'NIO',  fiat: null, datos: 'Banco LAFISE' },
-  venezuela:  { nombre: 'Venezuela',  flag: '🇻🇪', moneda: 'VES',  fiat: 'VES', datos: 'Pago Móvil' },
-  usdt:       { nombre: 'USDT',       flag: '💵', moneda: 'USDT', fiat: null, datos: 'Binance / Crypto' }
+  global:          { nombre: 'Global',              flag: '🌐', moneda: 'USD',  fiat: null, datos: 'Global / PayPal, Remitly, Revolut, AstroPay y Global66' },
+  ltc:             { nombre: 'LTC',                 flag: '🪙', moneda: 'LTC',  fiat: null, datos: 'LTC' },
+  usdt_binance:    { nombre: 'USDT (Binance ID)',   flag: '💵', moneda: 'USDT', fiat: null, datos: 'Binance ID' },
+  usdt_bep20:      { nombre: 'USDT (BEP-20)',       flag: '💵', moneda: 'USDT', fiat: null, datos: 'BEP-20' },
+  colombia:        { nombre: 'Colombia',            flag: '🇨🇴', moneda: 'COP',  fiat: 'COP', datos: 'Nequi / Bancolombia' },
+  mexico:          { nombre: 'México',              flag: '🇲🇽', moneda: 'MXN',  fiat: 'MXN', datos: 'Transferencia / Oxxo' },
+  peru:            { nombre: 'Perú',                flag: '🇵🇪', moneda: 'PEN',  fiat: 'PEN', datos: 'Yape / Plin / BCP' },
+  argentina:       { nombre: 'Argentina',           flag: '🇦🇷', moneda: 'ARS',  fiat: 'ARS', datos: 'Mercado Pago / Transferencia' },
+  chile:           { nombre: 'Chile',               flag: '🇨🇱', moneda: 'CLP',  fiat: 'CLP', datos: 'Banco Estado / Santander' },
+  ecuador:         { nombre: 'Ecuador',             flag: '🇪🇨', moneda: 'USD',  fiat: null, datos: 'Banco Guayaquil' },
+  uruguay:         { nombre: 'Uruguay',             flag: '🇺🇾', moneda: 'UYU',  fiat: null, datos: 'Prex' },
+  europa:          { nombre: 'Europa',              flag: '🇪🇺', moneda: 'EUR',  fiat: null, datos: 'Bizum / Transferencia' },
+  panama:          { nombre: 'Panamá',              flag: '🇵🇦', moneda: 'USD',  fiat: null, datos: 'Yappy' },
+  eeuu:            { nombre: 'United States',       flag: '🇺🇸', moneda: 'USD',  fiat: null, datos: 'Zelle / CashApp / Chime / Venmo / Bank Transfer' },
+  nicaragua:       { nombre: 'Nicaragua',           flag: '🇳🇮', moneda: 'NIO',  fiat: null, datos: 'Banco LAFISE' },
+  venezuela:       { nombre: 'Venezuela',           flag: '🇻🇪', moneda: 'VES',  fiat: 'VES', datos: 'Pago Móvil' }
+};
+
+const PRODUCTOS = {
+  grupo:    { nombre: 'Robux via Grupo',    tipo: 'robux' },
+  gamepass: { nombre: 'Robux via Gamepass', tipo: 'robux' },
+  plus:     { nombre: 'Robux via Plus',     tipo: 'robux' },
+  regalo:   { nombre: 'Robux via Regalo',   tipo: 'robux' },
+  pavos:    { nombre: 'Fortnite Pavos',     tipo: 'pavos' },
+  limiteds: { nombre: 'Limiteds',           tipo: 'manual' },
+  otro:     { nombre: 'Otro',               tipo: 'manual' }
 };
 
 const METODOS_ROBUX = {
   grupo:   { nombre: 'Grupo',   normal: 6.5, descuento: 6 },
   gamepass:{ nombre: 'Gamepass', precio: 7 },
   plus:    { nombre: 'Plus',     precio: 8 },
-  regalo:  { nombre: 'Regalo',   precio: 5.5 }
+  regalo:  { nombre: 'Regalo',   precio: 5.5 },
+  pavos:   { nombre: 'Pavos',    precio: 5.82 }
 };
-
-const RANGOS = [
-  { nombre: 'Buyer', robux: 0 },
-  { nombre: '1K Buyer', robux: 1000 },
-  { nombre: '5K Buyer', robux: 5000 },
-  { nombre: '10K Buyer', robux: 10000 },
-  { nombre: '30K Buyer', robux: 30000 },
-  { nombre: '50K Buyer', robux: 50000 },
-  { nombre: '100K Buyer', robux: 100000 }
-];
 
 function loadCompras() {
   if (!fs.existsSync(COMPRAS_FILE)) return {};
@@ -89,51 +96,75 @@ function loadCompras() {
 function saveCompras() { fs.writeFileSync(COMPRAS_FILE, JSON.stringify(compradores, null, 2)); }
 let compradores = loadCompras();
 
+function loadPedidos() {
+  if (!fs.existsSync(PEDIDOS_FILE)) return {};
+  try { return JSON.parse(fs.readFileSync(PEDIDOS_FILE, 'utf8')); } catch { return {}; }
+}
+function savePedidos() { fs.writeFileSync(PEDIDOS_FILE, JSON.stringify(pedidosPendientes, null, 2)); }
+let pedidosPendientes = loadPedidos();
+
+function getNextRole(total) {
+  if (total >= 2000) return null;
+  if (total >= 500) return { min: 2000, needed: 2000 - total };
+  if (total >= 101) return { min: 500, needed: 500 - total };
+  return { min: 101, needed: 101 - total };
+}
+
+function createProgressBar(current, nextMin, length = 10) {
+  if (!nextMin) return '▰'.repeat(length);
+  const progress = Math.min(current / nextMin, 1);
+  const filled = Math.round(progress * length);
+  return '▰'.repeat(filled) + '▱'.repeat(length - filled);
+}
+
 async function asignarRolComprador(guild, userId, totalDinero) {
   try {
     const member = await guild.members.fetch(userId).catch(() => null);
     if (!member) return;
-    const rol = ROLES_COMPRADORES.find(r => totalDinero >= r.min);
-    if (!rol) return;
-    for (const r of ROLES_COMPRADORES) {
-      if (member.roles.cache.has(r.id) && r.id !== rol.id) await member.roles.remove(r.id).catch(() => {});
+
+    // Primero dar rol base si no tiene ninguno
+    const rolBase = ROLES_COMPRADORES.find(r => r.min === 0);
+    if (rolBase && !member.roles.cache.has(rolBase.id)) {
+      await member.roles.add(rolBase.id).catch(() => {});
     }
-    if (!member.roles.cache.has(rol.id)) await member.roles.add(rol.id);
+
+    // Luego asignar el rol más alto que corresponda
+    let rolAsignar = null;
+    if (totalDinero >= 2000) rolAsignar = ROLES_COMPRADORES.find(r => r.min === 2000);
+    else if (totalDinero >= 500) rolAsignar = ROLES_COMPRADORES.find(r => r.min === 500);
+    else if (totalDinero >= 101) rolAsignar = ROLES_COMPRADORES.find(r => r.min === 101);
+
+    if (rolAsignar && !member.roles.cache.has(rolAsignar.id)) {
+      await member.roles.add(rolAsignar.id).catch(() => {});
+    }
+
+    // Quitar roles inferiores si tiene uno más alto
+    for (const r of ROLES_COMPRADORES) {
+      if (member.roles.cache.has(r.id) && rolAsignar && r.min < rolAsignar.min) {
+        await member.roles.remove(r.id).catch(() => {});
+      }
+    }
   } catch (e) {}
 }
 
-function extractDataFromMessages(messages) {
-  const fullText = messages.map(m => m.content).join('\n');
-  const getValue = (label) => {
-    const regex = new RegExp(`${label}\\s*[:\\-]\\s*(.+)`, 'i');
-    const match = fullText.match(regex);
-    return match ? match[1].split('\n')[0].trim() : null;
-  };
-  return {
-    cliente: getValue('cliente'),
-    discord: getValue('discord') || fullText.match(/<@!?\d+>/)?.[0] || null,
-    referencia: getValue('referencia'),
-    compra: getValue('compra'),
-    precio: getValue('precio'),
-    total: getValue('total'),
-    rango: getValue('rango'),
-    via: getValue('via') || getValue('robux via')
-  };
-}
-
-function getRango(robux) {
-  let actual = RANGOS[0], siguiente = null;
-  for (const r of RANGOS) {
-    if (robux >= r.robux) actual = r;
-    else { siguiente = r; break; }
-  }
-  return { actual, siguiente };
+function getRolActual(totalDinero) {
+  return ROLES_COMPRADORES.find(r => totalDinero >= r.min) || ROLES_COMPRADORES[ROLES_COMPRADORES.length - 1];
 }
 
 async function getRobloxUserId(username) {
   try {
     const res = await axios.post('https://users.roblox.com/v1/usernames/users', { usernames: [username], excludeBannedUsers: true });
     return res.data.data[0]?.id || null;
+  } catch { return null; }
+}
+
+async function getRobloxUserData(username) {
+  try {
+    const res = await axios.post('https://users.roblox.com/v1/usernames/users', { usernames: [username], excludeBannedUsers: true });
+    const user = res.data.data[0];
+    if (!user) return null;
+    const full = await axios.get(`https://users.roblox.com/v1/users/${user.id}`);
+    return { id: user.id, username: user.name, displayName: full.data.displayName };
   } catch { return null; }
 }
 
@@ -166,32 +197,97 @@ async function getBinanceP2PPrice(fiat) {
   } catch { return null; }
 }
 
-function getPrecioRobuxUSDT(metodo, cantidad) {
-  const m = METODOS_ROBUX[metodo];
+async function getLTCPrice() {
+  try {
+    const res = await axios.get('https://api.binance.com/api/v3/ticker/price?symbol=LTCUSDT');
+    return parseFloat(res.data.price);
+  } catch { return 43; } // fallback
+}
+
+function getPrecioBase(producto, cantidad) {
+  if (producto === 'pavos') return 5.82;
+  const m = METODOS_ROBUX[producto];
   if (!m) return null;
-  if (metodo === 'grupo') return cantidad >= 30000 ? m.descuento : m.normal;
+  if (producto === 'grupo') return cantidad >= 30000 ? m.descuento : m.normal;
   return m.precio;
 }
 
-async function calcularPrecio(paisKey, cantidad, metodo) {
+async function calcularPrecio(paisKey, cantidad, producto, tipo = 'producto_a_dinero') {
   const pais = PAISES[paisKey];
   if (!pais) return null;
-  const precioBase = getPrecioRobuxUSDT(metodo, cantidad);
+  const precioBase = getPrecioBase(producto, tipo === 'producto_a_dinero' ? cantidad : 1000);
   if (!precioBase) return null;
-  let totalUSDT = (cantidad / 1000) * precioBase;
-  if (pais.moneda === 'USD') totalUSDT *= 1.05;
-  else if (pais.moneda !== 'EUR' && pais.moneda !== 'USDT') totalUSDT *= 1.02;
 
-  let precioLocal = totalUSDT;
-  let moneda = 'USDT';
-  if (pais.fiat) {
-    const tasa = await getBinanceP2PPrice(pais.fiat);
-    if (tasa) { precioLocal = totalUSDT * tasa; moneda = pais.moneda; }
-  } else if (pais.moneda === 'EUR') {
-    precioLocal = totalUSDT * 0.93;
-    moneda = 'EUR';
+  let totalUSDT = 0;
+  let precioLocal = 0;
+  let moneda = pais.moneda;
+  let productoCantidad = cantidad;
+
+  if (tipo === 'producto_a_dinero') {
+    totalUSDT = (cantidad / 1000) * precioBase;
+
+    if (paisKey === 'panama' || paisKey === 'ecuador') {
+      totalUSDT *= 1.08;
+    } else if (paisKey === 'venezuela') {
+      totalUSDT *= 1.13; // 13%
+    } else if (paisKey === 'argentina') {
+      totalUSDT *= 1.035; // 3.5%
+    } else if (paisKey === 'ltc') {
+      totalUSDT *= 1.02; // 2% extra para LTC
+    } else if (pais.moneda === 'USD' && paisKey !== 'global') {
+      totalUSDT *= 1.05;
+    } else if (pais.moneda === 'EUR') {
+      totalUSDT *= 1.126;
+    } else if (pais.moneda !== 'USDT' && paisKey !== 'global') {
+      totalUSDT *= 1.02;
+    }
+
+    precioLocal = totalUSDT;
+    if (paisKey === 'ltc') {
+      const ltcPrice = await getLTCPrice();
+      precioLocal = totalUSDT / ltcPrice;
+      moneda = 'LTC';
+    } else if (pais.fiat) {
+      const tasa = await getBinanceP2PPrice(pais.fiat);
+      if (tasa) precioLocal = totalUSDT * tasa;
+    } else if (pais.moneda === 'EUR') {
+      precioLocal = totalUSDT * 0.93;
+    }
+  } else {
+    let dineroUSDT = cantidad;
+    if (pais.fiat) {
+      const tasa = await getBinanceP2PPrice(pais.fiat);
+      if (tasa) dineroUSDT = cantidad / tasa;
+    } else if (pais.moneda === 'EUR') {
+      dineroUSDT = cantidad / 0.93;
+    }
+
+    if (paisKey === 'panama' || paisKey === 'ecuador') {
+      dineroUSDT /= 1.08;
+    } else if (paisKey === 'venezuela') {
+      dineroUSDT /= 1.13;
+    } else if (paisKey === 'argentina') {
+      dineroUSDT /= 1.035;
+    } else if (paisKey === 'ltc') {
+      dineroUSDT /= 1.02;
+    } else if (pais.moneda === 'USD' && paisKey !== 'global') {
+      dineroUSDT /= 1.05;
+    } else if (pais.moneda === 'EUR') {
+      dineroUSDT /= 1.126;
+    } else if (pais.moneda !== 'USDT' && paisKey !== 'global') {
+      dineroUSDT /= 1.02;
+    }
+
+    productoCantidad = Math.floor((dineroUSDT / precioBase) * 1000);
+    totalUSDT = dineroUSDT;
+    precioLocal = cantidad;
   }
-  return { precioLocal, moneda, precioUSDT: totalUSDT };
+
+  if (paisKey === 'global' || paisKey === 'ecuador' || paisKey === 'panama') {
+    moneda = 'USD';
+  }
+
+  return { precioLocal, moneda, precioUSDT: totalUSDT, productoCantidad };
 }
 
 function crearBotonesPaises() {
@@ -207,44 +303,75 @@ function crearBotonesPaises() {
   return rows;
 }
 
-function crearBotonesMetodo() {
-  return [new ActionRowBuilder().addComponents(
-    new ButtonBuilder().setCustomId('metodo_grupo').setLabel('Grupo').setStyle(ButtonStyle.Primary),
-    new ButtonBuilder().setCustomId('metodo_gamepass').setLabel('Gamepass').setStyle(ButtonStyle.Primary),
-    new ButtonBuilder().setCustomId('metodo_plus').setLabel('Plus').setStyle(ButtonStyle.Primary),
-    new ButtonBuilder().setCustomId('metodo_regalo').setLabel('Regalo').setStyle(ButtonStyle.Primary)
-  )];
+function crearBotonesProductos() {
+  return [
+    new ActionRowBuilder().addComponents(
+      new ButtonBuilder().setCustomId('prod_grupo').setLabel('Robux via Grupo').setStyle(ButtonStyle.Primary),
+      new ButtonBuilder().setCustomId('prod_gamepass').setLabel('Robux via Gamepass').setStyle(ButtonStyle.Primary),
+      new ButtonBuilder().setCustomId('prod_plus').setLabel('Robux via Plus').setStyle(ButtonStyle.Primary),
+      new ButtonBuilder().setCustomId('prod_regalo').setLabel('Robux via Regalo').setStyle(ButtonStyle.Primary)
+    ),
+    new ActionRowBuilder().addComponents(
+      new ButtonBuilder().setCustomId('prod_pavos').setLabel('Fortnite Pavos').setStyle(ButtonStyle.Secondary),
+      new ButtonBuilder().setCustomId('prod_limiteds').setLabel('Limiteds').setStyle(ButtonStyle.Secondary),
+      new ButtonBuilder().setCustomId('prod_otro').setLabel('Otro').setStyle(ButtonStyle.Secondary)
+    )
+  ];
 }
 
 async function finalizarCompra(channel, userId, sesion) {
-  const precio = await calcularPrecio(sesion.pais, sesion.cantidad, sesion.metodo);
+  const precio = await calcularPrecio(sesion.pais, sesion.cantidad, sesion.producto);
   const pais = PAISES[sesion.pais];
-  const metodo = METODOS_ROBUX[sesion.metodo];
+  const producto = PRODUCTOS[sesion.producto];
+
+  const precioTexto = precio ? `${precio.precioLocal.toLocaleString(undefined, { maximumFractionDigits: 2 })} ${precio.moneda}` : 'No calculado';
+  const dinero = precio ? precio.precioUSDT : 0;
+
+  if (!sesion.usuarios) sesion.usuarios = [];
+  if (sesion.usuario && !sesion.usuarios.includes(sesion.usuario)) sesion.usuarios.push(sesion.usuario);
+
+  pedidosPendientes[channel.name] = {
+    userId,
+    producto: producto.nombre,
+    precio: precioTexto,
+    cantidad: sesion.cantidad,
+    dinero,
+    usuarios: sesion.usuarios || []
+  };
+  savePedidos();
+
+  let datosPagoExtra = '';
+  if (sesion.pais === 'usdt_bep20') {
+    datosPagoExtra = `\n\n**Dirección BEP-20:**\n\`0xfa94bc5afb39223339fe204b7834eb56be243312\``;
+  } else if (sesion.pais === 'ltc') {
+    datosPagoExtra = `\n\n**Dirección LTC:**\n\`Lbrg2r37UhWHX326m3nSRHKLCXfwk7pNHf\``;
+  } else if (sesion.pais === 'usdt_binance') {
+    datosPagoExtra = `\n\n**ID Binance:** 1241500134\n**Alias:** Niel_`;
+  }
 
   const resumen = 
     `**📋 RESUMEN DE COMPRA**\n` +
     `Cliente: <@${userId}>\n` +
-    `Usuario Roblox: ${sesion.usuario || 'No especificado'}\n` +
-    `Compra: ${sesion.cantidad} Robux\n` +
-    `Via: ${metodo.nombre}\n` +
+    (sesion.usuarios?.length ? `Usuarios Roblox: ${sesion.usuarios.join(', ')}\n` : '') +
+    `Producto: ${producto.nombre}\n` +
+    `Cantidad: ${sesion.cantidad.toLocaleString()} ${sesion.producto === 'pavos' ? 'Pavos' : 'Robux'}\n` +
     (sesion.juego ? `Juego: ${sesion.juego}\n` : '') +
     `País: ${pais.nombre}\n` +
-    `Precio: ${precio ? precio.precioLocal.toLocaleString(undefined, { maximumFractionDigits: 2 }) + ' ' + precio.moneda : 'No calculado'}\n` +
-    `Total: ${sesion.cantidad} Robux\n` +
+    `Precio: ${precioTexto}\n` +
     `Referencia: ${channel.name}`;
 
   const embed = new EmbedBuilder()
     .setColor(0x00ff88)
-    .setAuthor({ name: '✵•.¸,✵°✵.｡.✰ ℍ𝕒𝕚𝕕𝕖𝕟 𝕊𝕥𝕠𝕣𝕖 🌙 ✰.｡.✵°✵,¸.•✵´' })
+    .setAuthor({ name: HEADER })
     .setTitle(`${EMOJI_FELIZ} Pedido listo para pagar`)
     .setDescription(
       `# Esperamos tu comprobante ${EMOJI_FIRE}\n\n` +
-      `**Datos de pago:**\n${pais.datos}\n\n` +
+      `**Datos de pago:**\n${pais.datos}${datosPagoExtra}\n\n` +
       `**Monto a transferir:**\n# \`${precio ? precio.precioLocal.toLocaleString(undefined, { maximumFractionDigits: 2 }) : '---'} ${precio?.moneda || ''}\`\n\n` +
       `━━━━━━━━━━━━━━━━━━━━\n\n` +
       resumen
     )
-    .setFooter({ text: 'ʜᴀɪᴅᴇɴ ꜱᴛᴏʀᴇ 🌙' });
+    .setFooter({ text: FOOTER });
 
   await channel.send({ embeds: [embed] });
   sesiones.delete(userId);
@@ -257,12 +384,23 @@ client.once('ready', async () => {
 
   const commands = [
     new SlashCommandBuilder().setName('verificar').setDescription('Verifica días en grupos').addStringOption(o => o.setName('usuario').setDescription('Username de Roblox').setRequired(true)),
-    new SlashCommandBuilder().setName('vouch').setDescription('Publica un vouch').setDefaultMemberPermissions(PermissionFlagsBits.ManageMessages),
+    new SlashCommandBuilder()
+      .setName('vouch')
+      .setDescription('Publica un vouch manual')
+      .setDefaultMemberPermissions(PermissionFlagsBits.ManageMessages)
+      .addStringOption(o => o.setName('cliente').setDescription('Nombre del cliente').setRequired(true))
+      .addStringOption(o => o.setName('compra').setDescription('Producto comprado').setRequired(true))
+      .addStringOption(o => o.setName('precio').setDescription('Precio pagado').setRequired(true))
+      .addStringOption(o => o.setName('referencia').setDescription('Referencia o ticket').setRequired(false))
+      .addUserOption(o => o.setName('usuario').setDescription('Usuario de Discord').setRequired(false)),
     new SlashCommandBuilder().setName('top').setDescription('Top compradores'),
     new SlashCommandBuilder().setName('perfil').setDescription('Tu perfil de comprador').addUserOption(o => o.setName('usuario').setDescription('Usuario').setRequired(false)),
     new SlashCommandBuilder().setName('precio').setDescription('Calculadora de precios')
-      .addStringOption(o => o.setName('tipo').setDescription('Tipo de cálculo').setRequired(true).addChoices({ name: 'Robux → Dinero', value: 'robux_a_dinero' }, { name: 'Dinero → Robux', value: 'dinero_a_robux' }))
-      .addStringOption(o => o.setName('metodo').setDescription('Método de envío').setRequired(true).addChoices(...metodoChoices))
+      .addStringOption(o => o.setName('tipo').setDescription('Tipo de cálculo').setRequired(true).addChoices(
+        { name: 'Producto a Dinero', value: 'producto_a_dinero' },
+        { name: 'Dinero a Producto', value: 'dinero_a_producto' }
+      ))
+      .addStringOption(o => o.setName('metodo').setDescription('Método').setRequired(true).addChoices(...metodoChoices))
       .addNumberOption(o => o.setName('cantidad').setDescription('Cantidad').setRequired(true))
       .addStringOption(o => o.setName('pais').setDescription('País').setRequired(true).addChoices(...paisChoices))
   ].map(c => c.toJSON());
@@ -275,55 +413,172 @@ client.once('ready', async () => {
 });
 
 client.on('messageCreate', async (message) => {
+  if (message.content.startsWith('!decir') && message.member?.permissions.has(PermissionFlagsBits.Administrator)) {
+    const texto = message.content.slice(6).trim();
+    if (!texto) return message.reply('Uso: `!decir texto que quieras que diga el bot`');
+
+    const embed = new EmbedBuilder()
+      .setColor(0xFF69B4)
+      .setDescription(texto)
+      .setFooter({ text: 'Haiden Store' });
+
+    await message.channel.send({ embeds: [embed] });
+    await message.delete().catch(() => {});
+    return;
+  }
+
+  if (message.content === '!enviar-metodos' && message.member?.permissions.has(PermissionFlagsBits.Administrator)) {
+    const canal = client.channels.cache.get('1470984276362395658');
+    if (!canal) return message.reply('Canal no encontrado');
+
+    const banner = 'https://cdn.discordapp.com/attachments/1345534046364500131/1477817786464997477/standard_14.gif';
+    const pinkarrow = '<:pinkarrow:1576296614811799564>';
+
+    const texto = `ミ★ 𝘏𝘢𝘪𝘥𝘦𝘯 𝘔𝘦𝘵𝘰𝘥𝘰𝘴 𝘥𝘦 𝘱𝘢𝘨𝘰 ★彡
+
+# ⤷ 𝐌𝐄𝐓𝐎𝐃𝐎𝐒 𝐃𝐄 𝐏𝐀𝐆𝐎 𝐏𝐀𝐑𝐀
+
+${pinkarrow} 🌎 **Global**
+Crypto (USDT, LTC, USDC), Binance, PayPal, Remitly, Revolut, Astropay y Global66
+
+${pinkarrow} 🇨🇴 **Colombia**
+Nequi, DaviPlata y Bancolombia
+
+${pinkarrow} 🇲🇽 **México**
+Transferencia Bancaria y Depósito Oxxo
+
+${pinkarrow} 🇵🇪 **Perú**
+Yape, BCP, Prexpe y Plin
+
+${pinkarrow} 🇦🇷 **Argentina**
+Cualquier tipo de transferencia CVU/Alias, Mercado Pago, Uala, Cuenta DNI, Prex, Naranja X, Astro Pay, Lemon Cash, Belo, etc
+
+${pinkarrow} 🇨🇱 **Chile**
+Banco Estado, Banco Santander, Tenpo, Prex y Banco Falabella
+
+${pinkarrow} 🇺🇾 **Uruguay**
+Prex
+
+${pinkarrow} 🇪🇨 **Ecuador**
+Banco Pichincha, Banco Guayaquil, Banco del Pacífico, Produbanco, Banco Internacional y Banco Bolivariano
+
+${pinkarrow} 🇺🇸 **United States**
+Zelle, CashApp, Chime, Venmo, Bank Transfer
+
+${pinkarrow} 🇵🇦 **Panamá**
+Yappy y Banco General
+
+${pinkarrow} 🇳🇮 **Nicaragua**
+Banco LAFISE
+
+${pinkarrow} 🇪🇺 **Europa**
+Bizum, Transferencia IBAN
+
+${pinkarrow} 🇻🇪 **Venezuela**
+Pago Móvil
+
+ıllıllı H͙A͙I͙D͙E͙N͙ S͙T͙O͙R͙E͙ ıllıllı`;
+
+    await canal.send({ content: banner });
+
+    const embed = new EmbedBuilder()
+      .setColor(0xFF69B4)
+      .setDescription(texto)
+      .setFooter({ text: 'Haiden Store' });
+
+    await canal.send({ embeds: [embed] });
+
+    await message.reply('✅ Mensaje de métodos de pago enviado correctamente');
+    return;
+  }
+
   if (message.channel.id === CLOSED_TICKETS_LOG_CHANNEL && message.author.bot && message.embeds.length) {
     const embed = message.embeds[0];
     if (embed.title && embed.title.toLowerCase().includes('ticket closed')) {
-      console.log('Ticket cerrado detectado');
       let userId = null;
       const authorField = embed.fields?.find(f => f.name === 'Ticket Author');
       if (authorField) {
         const match = authorField.value.match(/<@!?(\d+)>/);
         if (match) userId = match[1];
       }
-      if (userId) {
-        const ticketName = embed.fields?.find(f => f.name === 'Ticket Name')?.value || 'ticket';
-        if (!compradores[userId]) compradores[userId] = { robux: 0, dinero: 0, compras: 0 };
-        compradores[userId].compras += 1;
-        saveCompras();
+      if (!userId) return;
 
-        const vouchChannel = client.channels.cache.get(VOUCH_CHANNEL_ID);
-        if (vouchChannel) {
-          const vouchEmbed = new EmbedBuilder()
-            .setColor(0x00ff88)
-            .setAuthor({ name: '✵•.¸,✵°✵.｡.✰ ℍ𝕒𝕚𝕕𝕖𝕟 𝕊𝕥𝕠𝕣𝕖 🌙 ✰.｡.✵°✵,¸.•✵´' })
-            .setTitle('🛒 Nueva compra registrada')
-            .setDescription(`# <@${userId}>\nha realizado una compra en **Haiden Store**`)
-            .addFields({ name: '🔖 Referencia', value: ticketName, inline: true })
-            .setFooter({ text: 'ʜᴀɪᴅᴇɴ ꜱᴛᴏʀᴇ 🌙' });
-          await vouchChannel.send({ embeds: [vouchEmbed] });
-        }
-        try {
-          const user = await client.users.fetch(userId);
-          await user.send({ content: `Tu ticket **${ticketName}** ha sido cerrado. Gracias por tu compra.` });
-        } catch (e) {}
+      const ticketName = embed.fields?.find(f => f.name === 'Ticket Name')?.value || 'ticket';
+
+      const pedido = pedidosPendientes[ticketName] || {};
+      const producto = pedido.producto || 'No especificado';
+      const precio = pedido.precio || 'No especificado';
+      const dinero = pedido.dinero || 0;
+      const cantidad = pedido.cantidad || 0;
+      const usuarios = pedido.usuarios || [];
+
+      if (!compradores[userId]) compradores[userId] = { robux: 0, dinero: 0, compras: 0 };
+      compradores[userId].compras += 1;
+      compradores[userId].dinero += dinero;
+      if (producto.toLowerCase().includes('robux') || producto.toLowerCase().includes('pavos')) {
+        compradores[userId].robux += cantidad;
       }
+      saveCompras();
+
+      await asignarRolComprador(message.guild, userId, compradores[userId].dinero);
+
+      const data = compradores[userId];
+      const next = getNextRole(data.dinero);
+      const progressBar = createProgressBar(data.dinero, next?.min || 2000);
+      const faltante = next ? `Faltan **${next.needed.toFixed(2)} USDT**` : 'Máximo rango alcanzado';
+
+      const vouchChannel = client.channels.cache.get(VOUCH_CHANNEL_ID);
+      if (vouchChannel) {
+        const rol = getRolActual(data.dinero);
+        const cantidadTexto = cantidad ? `${cantidad.toLocaleString()} ${producto.toLowerCase().includes('pavos') ? 'Pavos' : 'Robux'}` : 'N/A';
+
+        const vouchEmbed = new EmbedBuilder()
+          .setColor(0x00ff88)
+          .setAuthor({ name: HEADER })
+          .setTitle('🛒 ¡Nueva compra registrada!')
+          .setDescription(`**${authorField?.value || 'Cliente'}** ha realizado una compra en **Haiden Store**.`)
+          .addFields(
+            { name: '👤 Cliente', value: `<@${userId}>`, inline: true },
+            { name: '🔖 Referencia', value: `\`${ticketName}\``, inline: true },
+            { name: '📦 Compra', value: producto, inline: true },
+            { name: '💎 Cantidad', value: cantidadTexto, inline: true },
+            { name: '💵 Precio', value: precio, inline: true },
+            { name: '🏆 Rango', value: rol.nombre, inline: true },
+            { name: '📊 Progreso', value: `${progressBar}\n${faltante}` }
+          )
+          .setFooter({ text: FOOTER })
+          .setTimestamp();
+        await vouchChannel.send({ embeds: [vouchEmbed] });
+      }
+
+      try {
+        const user = await client.users.fetch(userId);
+        await user.send({
+          content: `✅ **Tu ticket ha sido cerrado**\n\nHola <@${userId}>, tu ticket en **Haiden Store** ha sido procesado.\n\n🔖 **Referencia:** \`${ticketName}\`\n📦 **Producto:** ${producto}\n💎 **Cantidad:** ${cantidad ? cantidad.toLocaleString() : 'N/A'}\n💵 **Precio:** ${precio}\n📅 **Fecha de cierre:** ${new Date().toLocaleString('es-AR')}\n\nGracias por tu compra ❤️`
+        });
+      } catch (e) {}
+
+      delete pedidosPendientes[ticketName];
+      savePedidos();
     }
     return;
   }
 
   if (message.author.bot || !message.content.startsWith(PREFIX)) return;
+  if (!message.channel.name.startsWith('ticket-')) return;
+
   const args = message.content.slice(PREFIX.length).trim().split(/ +/);
   const command = args.shift().toLowerCase();
   const userId = message.author.id;
 
   if (command === 'pagocon') {
-    sesiones.set(userId, { paso: 'pais' });
+    sesiones.set(userId, { paso: 'pais', usuarios: [] });
     const embed = new EmbedBuilder()
       .setColor(0x5865F2)
-      .setAuthor({ name: '✵•.¸,✵°✵.｡.✰ ℍ𝕒𝕚𝕕𝕖𝕟 𝕊𝕥𝕠𝕣𝕖 🌙 ✰.｡.✵°✵,¸.•✵´' })
+      .setAuthor({ name: HEADER })
       .setTitle(`${EMOJI_FELIZ} Selecciona tu país / método de pago`)
       .setDescription('Tocá el botón de tu país para continuar.')
-      .setFooter({ text: 'ʜᴀɪᴅᴇɴ ꜱᴛᴏʀᴇ 🌙' });
+      .setFooter({ text: FOOTER });
     await message.reply({ embeds: [embed], components: crearBotonesPaises() });
     return;
   }
@@ -333,35 +588,60 @@ client.on('messageCreate', async (message) => {
 
   if (command === 'cantidad' && sesion.paso === 'cantidad') {
     const cant = parseInt(args[0]);
-    if (!cant || cant < 1) return message.reply(`${EMOJI_RED} Escribí una cantidad válida. Ejemplo: \`!cantidad 1000\``);
+    if (!cant || cant < 1) return message.reply(`${EMOJI_RED} Escribí una cantidad válida.\nEjemplo: \`!cantidad (número)\``);
     sesion.cantidad = cant;
-    if (sesion.metodo === 'regalo') {
+
+    if (sesion.producto === 'pavos') {
+      await finalizarCompra(message.channel, userId, sesion);
+      return;
+    }
+
+    if (sesion.producto === 'regalo') {
       sesion.paso = 'juego';
-      await message.reply(`${EMOJI_VERI} Cantidad guardada.\n\nAhora escribí el nombre del juego:\n\`!juego Adopt Me\``);
+      await message.reply(`${EMOJI_VERI} Cantidad guardada.\n\nAhora escribí el nombre del juego:\n\`!juego (Nombre del juego)\``);
     } else {
       sesion.paso = 'usuario';
-      await message.reply(`${EMOJI_VERI} Cantidad guardada.\n\nAhora escribí tu usuario de Roblox:\n\`!usuario tunombre\``);
+      await message.reply(`${EMOJI_VERI} Cantidad guardada.\n\nAhora escribí tu usuario de Roblox:\n\`!usuario (TuUsuario)\``);
     }
   }
 
   if (command === 'juego' && sesion.paso === 'juego') {
     const juego = args.join(' ');
-    if (!juego) return message.reply(`${EMOJI_RED} Escribí el nombre del juego.`);
+    if (!juego) return message.reply(`${EMOJI_RED} Escribí el nombre del juego.\nEjemplo: \`!juego (Nombre del juego)\``);
     sesion.juego = juego;
     sesion.paso = 'usuario';
-    await message.reply(`${EMOJI_VERI} Juego guardado.\n\nAhora escribí tu usuario de Roblox:\n\`!usuario tunombre\``);
+    await message.reply(`${EMOJI_VERI} Juego guardado.\n\nAhora escribí tu usuario de Roblox:\n\`!usuario (TuUsuario)\``);
   }
 
-  if (command === 'usuario' && sesion.paso === 'usuario') {
+  if (command === 'usuario' && (sesion.paso === 'usuario' || sesion.paso === 'confirmar')) {
     const usuario = args[0];
-    if (!usuario) return message.reply(`${EMOJI_RED} Escribí tu usuario.`);
-    sesion.usuario = usuario;
-    if (sesion.metodo === 'grupo') {
-      await message.reply(`${EMOJI_VERI} Usuario: **${usuario}**\n\nCuando termines, escribí:\n\`!precio automatico\``);
-      sesion.paso = 'confirmar';
-    } else {
-      await finalizarCompra(message.channel, userId, sesion);
-    }
+    if (!usuario) return message.reply(`${EMOJI_RED} Escribí tu usuario.\nEjemplo: \`!usuario (TuUsuario)\``);
+
+    const robloxData = await getRobloxUserData(usuario);
+    if (!robloxData) return message.reply(`${EMOJI_RED} Usuario de Roblox no encontrado.`);
+
+    if (!sesion.usuarios) sesion.usuarios = [];
+    if (!sesion.usuarios.includes(robloxData.username)) sesion.usuarios.push(robloxData.username);
+
+    const avatar = await getRobloxAvatar(robloxData.id);
+
+    const embed = new EmbedBuilder()
+      .setColor(0x00ff88)
+      .setAuthor({ name: HEADER })
+      .setThumbnail(avatar)
+      .setDescription(
+        `${EMOJI_VERI} **Usuario agregado**\n\n` +
+        `**Username:** ${robloxData.username}\n` +
+        `**Display Name:** ${robloxData.displayName}\n\n` +
+        `**Usuarios en la lista:** ${sesion.usuarios.join(', ')}\n\n` +
+        `Podés agregar más usuarios con \`!usuario (OtroUsuario)\`\n\n` +
+        `Cuando termines, escribí:\n\`!precio automatico\``
+      )
+      .setFooter({ text: FOOTER });
+
+    await message.reply({ embeds: [embed] });
+    sesion.paso = 'confirmar';
+    sesion.usuario = robloxData.username;
   }
 
   if ((command === 'precio' && args[0] === 'automatico') || command === 'precioautomatico') {
@@ -380,20 +660,31 @@ client.on('interactionCreate', async interaction => {
       if (interaction.customId.startsWith('pais_')) {
         const pais = interaction.customId.replace('pais_', '');
         sesion.pais = pais;
-        sesion.paso = 'metodo';
+        sesion.paso = 'producto';
         await interaction.update({
-          content: `${EMOJI_VERI} País seleccionado: **${PAISES[pais].nombre}**\n\nAhora elegí el método de envío:`,
-          components: crearBotonesMetodo(),
+          content: `${EMOJI_VERI} País seleccionado: **${PAISES[pais].nombre}**\n\n**Ahora elegí el producto:**`,
+          components: crearBotonesProductos(),
           embeds: []
         });
       }
 
-      if (interaction.customId.startsWith('metodo_')) {
-        const metodo = interaction.customId.replace('metodo_', '');
-        sesion.metodo = metodo;
+      if (interaction.customId.startsWith('prod_')) {
+        const prod = interaction.customId.replace('prod_', '');
+        sesion.producto = prod;
+        const producto = PRODUCTOS[prod];
+
+        if (producto.tipo === 'manual') {
+          await interaction.update({
+            content: `${EMOJI_VERI} Producto: **${producto.nombre}**\n\nGracias por la información. A continuación diganos:\n+ Nombre del ${prod === 'limiteds' ? 'Limited' : 'producto'}\n\nEl staff usará \`/vouch\` para registrar la compra.`,
+            components: []
+          });
+          sesiones.delete(interaction.user.id);
+          return;
+        }
+
         sesion.paso = 'cantidad';
         await interaction.update({
-          content: `${EMOJI_VERI} Método: **${METODOS_ROBUX[metodo].nombre}**\n\nEscribí la cantidad de Robux:\n\`!cantidad 1000\``,
+          content: `${EMOJI_VERI} Producto: **${producto.nombre}**\n\nEscribí la cantidad:\n\`!cantidad (número)\``,
           components: []
         });
       }
@@ -411,99 +702,174 @@ client.on('interactionCreate', async interaction => {
     const userId = await getRobloxUserId(username);
     if (!userId) return interaction.editReply('❌ Usuario no encontrado.');
     const avatar = await getRobloxAvatar(userId);
-    const results = [];
-    let eligible = 0, waiting = 0, notIn = 0;
+
+    let elegibles = 0, espera = 0, noUnido = 0;
+    let txtE = '', txtEs = '', txtN = '';
+
     for (const g of GROUPS) {
       const m = await getMembership(g.id, userId);
-      if (!m) { notIn++; results.push({ ...g, status: 'not_in' }); }
-      else if (m.days >= g.requiredDays) { eligible++; results.push({ ...g, status: 'eligible', days: m.days }); }
-      else { waiting++; results.push({ ...g, status: 'waiting', days: m.days }); }
+      if (!m) {
+        noUnido++;
+        txtN += `${EMOJI_RED} ${EMOJI_ROBLOX} [${g.name}](${g.url})\n└ No pertenece al grupo\n\n`;
+      } else if (m.days >= g.requiredDays) {
+        elegibles++;
+        txtE += `${EMOJI_VERI} ${EMOJI_ROBLOX} [${g.name}](${g.url})\n└ Cumple ${m.days}/15 días\n\n`;
+      } else {
+        espera++;
+        txtEs += `${EMOJI_ORANGE} ${EMOJI_ROBLOX} [${g.name}](${g.url})\n└ Lleva ${m.days}/15 días\n\n`;
+      }
     }
-    let desc = `# ${EMOJI_FELIZ} **Verificación de ${username}**\n\n`;
-    desc += `${EMOJI_VERI} **${eligible}** elegibles  ${EMOJI_ORANGE} **${waiting}** en espera  ${EMOJI_RED} **${notIn}** sin unirse\n\n`;
-    const eligibleGroups = results.filter(r => r.status === 'eligible');
-    if (eligibleGroups.length) desc += eligibleGroups.map(g => `${EMOJI_VERI} **[${g.name}](${g.url})** (${g.days}/15)`).join('\n') + '\n';
-    const embed = new EmbedBuilder().setColor(0x5865F2).setAuthor({ name: '✵•.¸,✵°✵.｡.✰ ℍ𝕒𝕚𝕕𝕖𝕟 𝕊𝕥𝕠𝕣𝕖 🌙 ✰.｡.✵°✵,¸.•✵´' }).setDescription(desc.slice(0, 4096)).setThumbnail(avatar).setFooter({ text: 'ʜᴀɪᴅᴇɴ ꜱᴛᴏʀᴇ 🌙' });
+
+    let desc = `# ${EMOJI_FELIZ} Verificación de ${username}\n`;
+    desc += `**RESUMEN DE VERIFICACIÓN**\n`;
+    desc += `${EMOJI_VERI} ${elegibles} elegibles  ${EMOJI_ORANGE} ${espera} en espera  ${EMOJI_RED} ${noUnido} sin unirse\n`;
+    desc += `${GROUPS.length} grupos configurados\n\n`;
+
+    if (elegibles) desc += `**GRUPOS ELEGIBLES (${elegibles})**\n${txtE}`;
+    if (espera) desc += `**EN ESPERA (${espera})**\n${txtEs}`;
+    if (noUnido) desc += `**SIN UNIRSE (${noUnido})**\n${txtN}`;
+
+    const embed = new EmbedBuilder()
+      .setColor(0x5865F2)
+      .setAuthor({ name: HEADER })
+      .setThumbnail(avatar)
+      .setDescription(desc.slice(0, 4096))
+      .setFooter({ text: FOOTER });
+
     await interaction.editReply({ embeds: [embed] });
   }
 
   if (interaction.commandName === 'vouch') {
     await interaction.deferReply({ ephemeral: true });
-    const msgs = await interaction.channel.messages.fetch({ limit: 25 });
-    const auto = extractDataFromMessages([...msgs.values()]);
-    const discordUser = auto.discord || 'No especificado';
-    const uidMatch = discordUser.match(/\d+/);
-    if (uidMatch) {
-      const uid = uidMatch[0];
-      const robux = parseInt((auto.compra?.match(/\d+/) || [0])[0]);
-      const dinero = parseFloat((auto.precio?.match(/[\d.]+/) || [0])[0]);
-      if (!compradores[uid]) compradores[uid] = { robux: 0, dinero: 0, compras: 0 };
-      compradores[uid].robux += robux;
-      compradores[uid].dinero += dinero;
-      compradores[uid].compras += 1;
+
+    const cliente = interaction.options.getString('cliente');
+    const compra = interaction.options.getString('compra');
+    const precio = interaction.options.getString('precio');
+    const referencia = interaction.options.getString('referencia') || 'Manual';
+    const usuario = interaction.options.getUser('usuario');
+
+    const userId = usuario?.id;
+    if (userId) {
+      const dinero = parseFloat(precio.replace(/[^\d.]/g, '')) || 0;
+      if (!compradores[userId]) compradores[userId] = { robux: 0, dinero: 0, compras: 0 };
+      compradores[userId].dinero += dinero;
+      compradores[userId].compras += 1;
       saveCompras();
-      await asignarRolComprador(interaction.guild, uid, compradores[uid].dinero);
+      await asignarRolComprador(interaction.guild, userId, compradores[userId].dinero);
     }
+
+    const data = userId ? compradores[userId] : { dinero: 0 };
+    const next = getNextRole(data.dinero);
+    const progressBar = createProgressBar(data.dinero, next?.min || 2000);
+    const faltante = next ? `Faltan **${next.needed.toFixed(2)} USDT**` : 'Máximo rango';
+
     const ch = client.channels.cache.get(VOUCH_CHANNEL_ID);
     if (ch) {
       const embed = new EmbedBuilder()
         .setColor(0x00ff88)
-        .setAuthor({ name: '✵•.¸,✵°✵.｡.✰ ℍ𝕒𝕚𝕕𝕖𝕟 𝕊𝕥𝕠𝕣𝕖 🌙 ✰.｡.✵°✵,¸.•✵´' })
-        .setDescription(`# ${auto.cliente || 'Cliente'}\nha realizado una compra`)
+        .setAuthor({ name: HEADER })
+        .setTitle('🛒 ¡Nueva compra registrada!')
+        .setDescription(`**${cliente}** ha realizado una compra en **Haiden Store**.`)
         .addFields(
-          { name: '👤 Cliente', value: discordUser, inline: true },
-          { name: '📦 Compra', value: auto.compra || 'No especificado', inline: true },
-          { name: '💵 Precio', value: auto.precio || 'No especificado', inline: true }
+          { name: '👤 Cliente', value: usuario ? `<@${usuario.id}>` : cliente, inline: true },
+          { name: '🔖 Referencia', value: `\`${referencia}\``, inline: true },
+          { name: '📦 Compra', value: compra, inline: true },
+          { name: '💵 Precio', value: precio, inline: true },
+          { name: '📊 Progreso', value: `${progressBar}\n${faltante}` }
         )
-        .setFooter({ text: 'ʜᴀɪᴅᴇɴ ꜱᴛᴏʀᴇ 🌙' });
+        .setFooter({ text: FOOTER })
+        .setTimestamp();
       await ch.send({ embeds: [embed] });
     }
-    await interaction.editReply('✅ Vouch publicado');
+
+    if (usuario) {
+      try {
+        await usuario.send({
+          content: `✅ **Compra registrada**\n\nHola <@${usuario.id}>, se ha registrado tu compra en **Haiden Store**.\n\n📦 **Producto:** ${compra}\n💵 **Precio:** ${precio}\n🔖 **Referencia:** \`${referencia}\`\n\nGracias por tu compra ❤️`
+        });
+      } catch (e) {}
+    }
+
+    await interaction.editReply('✅ Vouch publicado correctamente');
   }
 
   if (interaction.commandName === 'top') {
     const sorted = Object.entries(compradores).sort((a, b) => b[1].robux - a[1].robux).slice(0, 10);
     if (!sorted.length) return interaction.reply('No hay datos.');
-    let desc = '# 🏆 Top compradores\n\n';
-    sorted.forEach(([id, d], i) => { desc += `**#${i + 1}** <@${id}>\n${EMOJI_ROBUX} ${d.robux.toLocaleString()} Robux\n`; });
-    const embed = new EmbedBuilder().setColor(0xFFD700).setAuthor({ name: '✵•.¸,✵°✵.｡.✰ ℍ𝕒𝕚𝕕𝕖𝕟 𝕊𝕥𝕠𝕣𝕖 🌙 ✰.｡.✵°✵,¸.•✵´' }).setDescription(desc).setFooter({ text: 'ʜᴀɪᴅᴇɴ ꜱᴛᴏʀᴇ 🌙' });
+    let desc = '# 🏆 Los compradores más destacados\n\n';
+    sorted.forEach(([id, d], i) => {
+      const rol = getRolActual(d.dinero);
+      desc += `**#${i + 1}** <@${id}>\n${EMOJI_ROBUX} ${d.robux.toLocaleString()} Robux • $${d.dinero.toFixed(2)} USD  ${d.compras} compra(s)\n🏆 ${rol.nombre}\n━━━━━━━━━━━━━━━━━━━━\n`;
+    });
+    const embed = new EmbedBuilder().setColor(0xFFD700).setAuthor({ name: HEADER }).setDescription(desc).setFooter({ text: FOOTER });
     await interaction.reply({ embeds: [embed] });
   }
 
   if (interaction.commandName === 'perfil') {
     const user = interaction.options.getUser('usuario') || interaction.user;
     const data = compradores[user.id] || { robux: 0, dinero: 0, compras: 0 };
-    const { actual, siguiente } = getRango(data.robux);
-    const faltan = siguiente ? siguiente.robux - data.robux : 0;
+    const rol = getRolActual(data.dinero);
+    const next = getNextRole(data.dinero);
+    const progressBar = createProgressBar(data.dinero, next?.min || 2000);
+    const faltante = next ? `Faltan **${next.needed.toFixed(2)} USDT**` : 'Máximo rango';
+
+    let rolActual = rol.nombre;
+    try {
+      const member = await interaction.guild.members.fetch(user.id);
+      const role = interaction.guild.roles.cache.get(rol.id);
+      if (role) rolActual = role.name;
+    } catch (e) {}
+
     const embed = new EmbedBuilder()
       .setColor(0x5865F2)
-      .setAuthor({ name: '✵•.¸,✵°✵.｡.✰ ℍ𝕒𝕚𝕕𝕖𝕟 𝕊𝕥𝕠𝕣𝕖 🌙 ✰.｡.✵°✵,¸.•✵´' })
+      .setAuthor({ name: HEADER })
       .setThumbnail(user.displayAvatarURL({ size: 256 }))
       .setDescription(
-        `# ${EMOJI_FELIZ} **Perfil de** ${user.username}\n\n` +
-        `${EMOJI_STAR} **Rango:** ${actual.nombre}\n` +
-        `${EMOJI_ROBUX} **Robux:** ${data.robux.toLocaleString()}\n` +
-        `${EMOJI_MONEY} **Gastado:** $${data.dinero.toFixed(2)}\n` +
-        `${EMOJI_BAGS} **Compras:** ${data.compras}\n` +
-        `${EMOJI_FIRE} **Próximo rango:** ${siguiente ? `${siguiente.nombre} (faltan ${faltan.toLocaleString()})` : 'Máximo'}`
+        `# ${EMOJI_FELIZ} 𝐏𝐞𝐫𝐟𝐢𝐥 𝐝𝐞: ${user.username}\n\n` +
+        `${EMOJI_STAR} **𝐑𝐀𝐍𝐆𝐎**\n${rolActual}\n\n` +
+        `${EMOJI_ROBUX} **𝐑𝐎𝐁𝐔𝐗 𝐂𝐎𝐌𝐏𝐑𝐀𝐃𝐎𝐒**\n${data.robux.toLocaleString()}\n\n` +
+        `${EMOJI_MONEY} **𝐃𝐈𝐍𝐄𝐑𝐎 𝐆𝐀𝐒𝐓𝐀𝐃𝐎**\n$${data.dinero.toFixed(2)}\n\n` +
+        `${EMOJI_BAGS} **𝐂𝐎𝐌𝐏𝐑𝐀𝐒**\n${data.compras}\n\n` +
+        `📊 **Progreso:**\n${progressBar}\n${faltante}`
       )
-      .setFooter({ text: 'ʜᴀɪᴅᴇɴ ꜱᴛᴏʀᴇ 🌙' });
+      .setFooter({ text: FOOTER });
+
     await interaction.reply({ embeds: [embed] });
   }
 
   if (interaction.commandName === 'precio') {
     await interaction.deferReply();
+    const tipo = interaction.options.getString('tipo');
     const metodo = interaction.options.getString('metodo');
     const cantidad = interaction.options.getNumber('cantidad');
     const pais = interaction.options.getString('pais');
-    const result = await calcularPrecio(pais, cantidad, metodo);
+    const result = await calcularPrecio(pais, cantidad, metodo, tipo);
     if (!result) return interaction.editReply('❌ Error al calcular.');
+
     const p = PAISES[pais];
+    const m = METODOS_ROBUX[metodo];
+
+    let desc = `### ${p.flag} ${p.nombre}\n\n`;
+
+    if (tipo === 'producto_a_dinero') {
+      desc += `${EMOJI_ROBUX} **Cantidad:**\n\`${cantidad.toLocaleString()} ${metodo === 'pavos' ? 'Pavos' : 'Robux'}\`\n\n`;
+      desc += `**Método:** ${m.nombre}\n\n`;
+      desc += `💰 **Precio total:**\n# \`${result.precioLocal.toLocaleString(undefined, { maximumFractionDigits: 2 })} ${result.moneda}\`\n`;
+      desc += `Equivalente: \`${result.precioUSDT.toFixed(2)} USDT\`\n\n`;
+    } else {
+      desc += `💰 **Dinero:**\n\`${cantidad.toLocaleString(undefined, { maximumFractionDigits: 2 })} ${result.moneda}\`\n\n`;
+      desc += `**Método:** ${m.nombre}\n\n`;
+      desc += `${EMOJI_ROBUX} **Podés comprar:**\n# \`${result.productoCantidad.toLocaleString()} ${metodo === 'pavos' ? 'Pavos' : 'Robux'}\`\n\n`;
+    }
+
+    desc += `━━━━━━━━━━━━━━━━━━━━\n\n🛍️ **Haiden Store**\n_Cotización automática_`;
+
     const embed = new EmbedBuilder()
       .setColor(0x00ff88)
-      .setAuthor({ name: '✵•.¸,✵°✵.｡.✰ ℍ𝕒𝕚𝕕𝕖𝕟 𝕊𝕥𝕠𝕣𝕖 🌙 ✰.｡.✵°✵,¸.•✵´' })
-      .setDescription(`### ${p.flag} ${p.nombre}\n\n${EMOJI_ROBUX} **${cantidad.toLocaleString()} Robux**\n\n💰 **Total:** \`${result.precioLocal.toLocaleString(undefined, { maximumFractionDigits: 2 })} ${result.moneda}\``)
-      .setFooter({ text: 'ʜᴀɪᴅᴇɴ ꜱᴛᴏʀᴇ 🌙' });
+      .setAuthor({ name: HEADER })
+      .setDescription(desc)
+      .setFooter({ text: FOOTER });
+
     await interaction.editReply({ embeds: [embed] });
   }
 });
