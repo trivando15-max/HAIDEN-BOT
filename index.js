@@ -343,13 +343,31 @@ async function finalizarCompra(channel, userId, sesion) {
   };
   savePedidos();
 
-  let datosPagoExtra = '';
+  let descripcionPago = '';
+
   if (sesion.pais === 'usdt_bep20') {
-    datosPagoExtra = `\n\n**Dirección BEP-20:**\n\`0xfa94bc5afb39223339fe204b7834eb56be243312\``;
-  } else if (sesion.pais === 'ltc') {
-    datosPagoExtra = `\n\n**Dirección LTC:**\n\`Lbrg2r37UhWHX326m3nSRHKLCXfwk7pNHf\``;
-  } else if (sesion.pais === 'usdt_binance') {
-    datosPagoExtra = `\n\n**ID Binance:** 1241500134\n**Alias:** Niel_`;
+    descripcionPago =
+      `# Esperamos tu comprobante ${EMOJI_FIRE}\n` +
+      `Datos de pago:\n` +
+      `USDT (BEP20)\n\n` +
+      `Datos:\n\n` +
+      `Red:\n` +
+      `BSC - BNB Smart Chain (BEP20)\n\n` +
+      `Dirección:\n` +
+      `0xfa94bc5afb39223339fe204b7834eb56be243312\n\n` +
+      `Monto a transferir: ${precio ? precio.precioLocal.toLocaleString(undefined, { maximumFractionDigits: 2 }) : '---'} ${precio?.moneda || ''}`;
+  } else {
+    let datosPagoExtra = '';
+    if (sesion.pais === 'ltc') {
+      datosPagoExtra = `\n\n**Dirección LTC:**\n\`Lbrg2r37UhWHX326m3nSRHKLCXfwk7pNHf\``;
+    } else if (sesion.pais === 'usdt_binance') {
+      datosPagoExtra = `\n\n**ID Binance:** 1241500134\n**Alias:** Niel_`;
+    }
+
+    descripcionPago =
+      `# Esperamos tu comprobante ${EMOJI_FIRE}\n\n` +
+      `**Datos de pago:**\n${pais.datos}${datosPagoExtra}\n\n` +
+      `**Monto a transferir:**\n# \`${precio ? precio.precioLocal.toLocaleString(undefined, { maximumFractionDigits: 2 }) : '---'} ${precio?.moneda || ''}\``;
   }
 
   const resumen = 
@@ -368,10 +386,8 @@ async function finalizarCompra(channel, userId, sesion) {
     .setAuthor({ name: HEADER })
     .setTitle(`${EMOJI_FELIZ} Pedido listo para pagar`)
     .setDescription(
-      `# Esperamos tu comprobante ${EMOJI_FIRE}\n\n` +
-      `**Datos de pago:**\n${pais.datos}${datosPagoExtra}\n\n` +
-      `**Monto a transferir:**\n# \`${precio ? precio.precioLocal.toLocaleString(undefined, { maximumFractionDigits: 2 }) : '---'} ${precio?.moneda || ''}\`\n\n` +
-      `━━━━━━━━━━━━━━━━━━━━\n\n` +
+      descripcionPago +
+      `\n\n━━━━━━━━━━━━━━━━━━━━\n\n` +
       resumen
     )
     .setFooter({ text: FOOTER });
