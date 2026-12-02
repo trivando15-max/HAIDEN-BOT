@@ -122,29 +122,34 @@ async function asignarRolComprador(guild, userId, totalDinero) {
     const member = await guild.members.fetch(userId).catch(() => null);
     if (!member) return;
 
-    // Primero dar rol base si no tiene ninguno
-    const rolBase = ROLES_COMPRADORES.find(r => r.min === 0);
-    if (rolBase && !member.roles.cache.has(rolBase.id)) {
-      await member.roles.add(rolBase.id).catch(() => {});
+    // Dar rol base si no tiene ninguno de comprador
+    const rolBase = '1477848696614817905';
+    if (!member.roles.cache.has(rolBase)) {
+      await member.roles.add(rolBase).catch(() => {});
     }
 
-    // Luego asignar el rol más alto que corresponda
-    let rolAsignar = null;
-    if (totalDinero >= 2000) rolAsignar = ROLES_COMPRADORES.find(r => r.min === 2000);
-    else if (totalDinero >= 500) rolAsignar = ROLES_COMPRADORES.find(r => r.min === 500);
-    else if (totalDinero >= 101) rolAsignar = ROLES_COMPRADORES.find(r => r.min === 101);
+    // Determinar el rol más alto que le corresponde
+    let rolObjetivo = null;
+    if (totalDinero >= 2000) rolObjetivo = '1477849576160493609';
+    else if (totalDinero >= 500) rolObjetivo = '1477849302452666419';
+    else if (totalDinero >= 101) rolObjetivo = '1477848925183676487';
 
-    if (rolAsignar && !member.roles.cache.has(rolAsignar.id)) {
-      await member.roles.add(rolAsignar.id).catch(() => {});
+    if (rolObjetivo && !member.roles.cache.has(rolObjetivo)) {
+      await member.roles.add(rolObjetivo).catch(() => {});
     }
 
-    // Quitar roles inferiores si tiene uno más alto
-    for (const r of ROLES_COMPRADORES) {
-      if (member.roles.cache.has(r.id) && rolAsignar && r.min < rolAsignar.min) {
-        await member.roles.remove(r.id).catch(() => {});
+    // Quitar roles de menor nivel si tiene uno más alto
+    const rolesAQuitar = ['1477848696614817905', '1477848925183676487', '1477849302452666419', '1477849576160493609']
+      .filter(id => id !== rolObjetivo && member.roles.cache.has(id) && (rolObjetivo ? true : false));
+
+    for (const id of rolesAQuitar) {
+      if (id !== rolBase || rolObjetivo) {
+        await member.roles.remove(id).catch(() => {});
       }
     }
-  } catch (e) {}
+  } catch (e) {
+    console.log('Error asignando rol:', e.message);
+  }
 }
 
 function getRolActual(totalDinero) {
@@ -201,7 +206,7 @@ async function getLTCPrice() {
   try {
     const res = await axios.get('https://api.binance.com/api/v3/ticker/price?symbol=LTCUSDT');
     return parseFloat(res.data.price);
-  } catch { return 43; } // fallback
+  } catch { return 43; }
 }
 
 function getPrecioBase(producto, cantidad) {
@@ -229,11 +234,11 @@ async function calcularPrecio(paisKey, cantidad, producto, tipo = 'producto_a_di
     if (paisKey === 'panama' || paisKey === 'ecuador') {
       totalUSDT *= 1.08;
     } else if (paisKey === 'venezuela') {
-      totalUSDT *= 1.13; // 13%
+      totalUSDT *= 1.13;
     } else if (paisKey === 'argentina') {
-      totalUSDT *= 1.035; // 3.5%
+      totalUSDT *= 1.035;
     } else if (paisKey === 'ltc') {
-      totalUSDT *= 1.02; // 2% extra para LTC
+      totalUSDT *= 1.035; // 3.5% extra para LTC
     } else if (pais.moneda === 'USD' && paisKey !== 'global') {
       totalUSDT *= 1.05;
     } else if (pais.moneda === 'EUR') {
@@ -269,7 +274,7 @@ async function calcularPrecio(paisKey, cantidad, producto, tipo = 'producto_a_di
     } else if (paisKey === 'argentina') {
       dineroUSDT /= 1.035;
     } else if (paisKey === 'ltc') {
-      dineroUSDT /= 1.02;
+      dineroUSDT /= 1.035;
     } else if (pais.moneda === 'USD' && paisKey !== 'global') {
       dineroUSDT /= 1.05;
     } else if (pais.moneda === 'EUR') {
@@ -334,6 +339,7 @@ async function finalizarCompra(channel, userId, sesion) {
     userId,
     producto: producto.nombre,
     precio: precioTexto,
+    precioUSDT: dinero,
     cantidad: sesion.cantidad,
     dinero,
     usuarios: sesion.usuarios || []
@@ -508,9 +514,9 @@ Pago Móvil
       const pedido = pedidosPendientes[ticketName] || {};
       const producto = pedido.producto || 'No especificado';
       const precio = pedido.precio || 'No especificado';
-      const dinero = pedido.dinero || 0;
+      const precioUSDT = pedido.precioUSDT || pedido.dinero || 0;
+      const dinero = precioUSDT;
       const cantidad = pedido.cantidad || 0;
-      const usuarios = pedido.usuarios || [];
 
       if (!compradores[userId]) compradores[userId] = { robux: 0, dinero: 0, compras: 0 };
       compradores[userId].compras += 1;
@@ -542,7 +548,7 @@ Pago Móvil
             { name: '🔖 Referencia', value: `\`${ticketName}\``, inline: true },
             { name: '📦 Compra', value: producto, inline: true },
             { name: '💎 Cantidad', value: cantidadTexto, inline: true },
-            { name: '💵 Precio', value: precio, inline: true },
+            { name: '💵 Precio', value: `${precioUSDT.toFixed(2)} USDT`, inline: true },
             { name: '🏆 Rango', value: rol.nombre, inline: true },
             { name: '📊 Progreso', value: `${progressBar}\n${faltante}` }
           )
@@ -554,7 +560,7 @@ Pago Móvil
       try {
         const user = await client.users.fetch(userId);
         await user.send({
-          content: `✅ **Tu ticket ha sido cerrado**\n\nHola <@${userId}>, tu ticket en **Haiden Store** ha sido procesado.\n\n🔖 **Referencia:** \`${ticketName}\`\n📦 **Producto:** ${producto}\n💎 **Cantidad:** ${cantidad ? cantidad.toLocaleString() : 'N/A'}\n💵 **Precio:** ${precio}\n📅 **Fecha de cierre:** ${new Date().toLocaleString('es-AR')}\n\nGracias por tu compra ❤️`
+          content: `✅ **Tu ticket ha sido cerrado**\n\nHola <@${userId}>, tu ticket en **Haiden Store** ha sido procesado.\n\n🔖 **Referencia:** \`${ticketName}\`\n📦 **Producto:** ${producto}\n💎 **Cantidad:** ${cantidad ? cantidad.toLocaleString() : 'N/A'}\n💵 **Precio:** ${precioUSDT.toFixed(2)} USDT\n📅 **Fecha de cierre:** ${new Date().toLocaleString('es-AR')}\n\nGracias por tu compra ❤️`
         });
       } catch (e) {}
 
@@ -749,10 +755,11 @@ client.on('interactionCreate', async interaction => {
     const usuario = interaction.options.getUser('usuario');
 
     const userId = usuario?.id;
+    let precioUSDT = parseFloat(precio.replace(/[^\d.]/g, '')) || 0;
+
     if (userId) {
-      const dinero = parseFloat(precio.replace(/[^\d.]/g, '')) || 0;
       if (!compradores[userId]) compradores[userId] = { robux: 0, dinero: 0, compras: 0 };
-      compradores[userId].dinero += dinero;
+      compradores[userId].dinero += precioUSDT;
       compradores[userId].compras += 1;
       saveCompras();
       await asignarRolComprador(interaction.guild, userId, compradores[userId].dinero);
@@ -774,7 +781,7 @@ client.on('interactionCreate', async interaction => {
           { name: '👤 Cliente', value: usuario ? `<@${usuario.id}>` : cliente, inline: true },
           { name: '🔖 Referencia', value: `\`${referencia}\``, inline: true },
           { name: '📦 Compra', value: compra, inline: true },
-          { name: '💵 Precio', value: precio, inline: true },
+          { name: '💵 Precio', value: `${precioUSDT.toFixed(2)} USDT`, inline: true },
           { name: '📊 Progreso', value: `${progressBar}\n${faltante}` }
         )
         .setFooter({ text: FOOTER })
@@ -785,7 +792,7 @@ client.on('interactionCreate', async interaction => {
     if (usuario) {
       try {
         await usuario.send({
-          content: `✅ **Compra registrada**\n\nHola <@${usuario.id}>, se ha registrado tu compra en **Haiden Store**.\n\n📦 **Producto:** ${compra}\n💵 **Precio:** ${precio}\n🔖 **Referencia:** \`${referencia}\`\n\nGracias por tu compra ❤️`
+          content: `✅ **Compra registrada**\n\nHola <@${usuario.id}>, se ha registrado tu compra en **Haiden Store**.\n\n📦 **Producto:** ${compra}\n💵 **Precio:** ${precioUSDT.toFixed(2)} USDT\n🔖 **Referencia:** \`${referencia}\`\n\nGracias por tu compra ❤️`
         });
       } catch (e) {}
     }
