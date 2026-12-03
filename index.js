@@ -407,11 +407,10 @@ client.once('ready', async () => {
       .setName('vouch')
       .setDescription('Publica un vouch manual')
       .setDefaultMemberPermissions(PermissionFlagsBits.ManageMessages)
-      .addStringOption(o => o.setName('cliente').setDescription('Nombre del cliente').setRequired(true))
+      .addUserOption(o => o.setName('discord').setDescription('Usuario de Discord del cliente').setRequired(true))
       .addStringOption(o => o.setName('compra').setDescription('Producto comprado').setRequired(true))
       .addStringOption(o => o.setName('precio').setDescription('Precio pagado').setRequired(true))
-      .addStringOption(o => o.setName('referencia').setDescription('Referencia o ticket').setRequired(false))
-      .addUserOption(o => o.setName('usuario').setDescription('Usuario de Discord').setRequired(false)),
+      .addStringOption(o => o.setName('referencia').setDescription('Referencia o ticket').setRequired(false)),
     new SlashCommandBuilder().setName('top').setDescription('Top compradores'),
     new SlashCommandBuilder().setName('perfil').setDescription('Tu perfil de comprador').addUserOption(o => o.setName('usuario').setDescription('Usuario').setRequired(false)),
     new SlashCommandBuilder().setName('precio').setDescription('Calculadora de precios')
@@ -597,7 +596,7 @@ _ _   ✦     .     　⁺ 　 .     ✧     .     　⁺ 　 .     ⊹       . 
           .setColor(0x00ff88)
           .setAuthor({ name: HEADER })
           .setTitle('🛒 ¡Nueva compra registrada!')
-          .setDescription(`**${authorField?.value || 'Cliente'}** ha realizado una compra en **Haiden Store**.`)
+          .setDescription(`**<@${userId}>** ha realizado una compra en **Haiden Store**.`)
           .addFields(
             { name: '👤 Cliente', value: `<@${userId}>`, inline: true },
             { name: '🔖 Referencia', value: `\`${ticketName}\``, inline: true },
@@ -803,24 +802,21 @@ client.on('interactionCreate', async interaction => {
   if (interaction.commandName === 'vouch') {
     await interaction.deferReply({ ephemeral: true });
 
-    const cliente = interaction.options.getString('cliente');
+    const discordUser = interaction.options.getUser('discord');
     const compra = interaction.options.getString('compra');
     const precio = interaction.options.getString('precio');
     const referencia = interaction.options.getString('referencia') || 'Manual';
-    const usuario = interaction.options.getUser('usuario');
 
-    const userId = usuario?.id;
+    const userId = discordUser.id;
     let precioUSDT = parseFloat(precio.replace(/[^\d.]/g, '')) || 0;
 
-    if (userId) {
-      if (!compradores[userId]) compradores[userId] = { robux: 0, dinero: 0, compras: 0 };
-      compradores[userId].dinero += precioUSDT;
-      compradores[userId].compras += 1;
-      saveCompras();
-      await asignarRolComprador(interaction.guild, userId, compradores[userId].dinero);
-    }
+    if (!compradores[userId]) compradores[userId] = { robux: 0, dinero: 0, compras: 0 };
+    compradores[userId].dinero += precioUSDT;
+    compradores[userId].compras += 1;
+    saveCompras();
+    await asignarRolComprador(interaction.guild, userId, compradores[userId].dinero);
 
-    const data = userId ? compradores[userId] : { dinero: 0 };
+    const data = compradores[userId];
     const next = getNextRole(data.dinero);
     const progressBar = createProgressBar(data.dinero, next?.min || 2000);
     const faltante = next ? `Faltan **${next.needed.toFixed(2)} USDT**` : 'Máximo rango';
@@ -831,9 +827,9 @@ client.on('interactionCreate', async interaction => {
         .setColor(0x00ff88)
         .setAuthor({ name: HEADER })
         .setTitle('🛒 ¡Nueva compra registrada!')
-        .setDescription(`**${cliente}** ha realizado una compra en **Haiden Store**.`)
+        .setDescription(`**<@${userId}>** ha realizado una compra en **Haiden Store**.`)
         .addFields(
-          { name: '👤 Cliente', value: usuario ? `<@${usuario.id}>` : cliente, inline: true },
+          { name: '👤 Cliente', value: `<@${userId}>`, inline: true },
           { name: '🔖 Referencia', value: `\`${referencia}\``, inline: true },
           { name: '📦 Compra', value: compra, inline: true },
           { name: '💵 Precio', value: `${precio}\n(${precioUSDT.toFixed(2)} USDT)`, inline: true },
@@ -844,13 +840,11 @@ client.on('interactionCreate', async interaction => {
       await ch.send({ embeds: [embed] });
     }
 
-    if (usuario) {
-      try {
-        await usuario.send({
-          content: `✅ **Compra registrada**\n\nHola <@${usuario.id}>, se ha registrado tu compra en **Haiden Store**.\n\n📦 **Producto:** ${compra}\n💵 **Precio:** ${precio} (${precioUSDT.toFixed(2)} USDT)\n🔖 **Referencia:** \`${referencia}\`\n\nGracias por tu compra ❤️`
-        });
-      } catch (e) {}
-    }
+    try {
+      await discordUser.send({
+        content: `✅ **Compra registrada**\n\nHola <@${userId}>, se ha registrado tu compra en **Haiden Store**.\n\n📦 **Producto:** ${compra}\n💵 **Precio:** ${precio} (${precioUSDT.toFixed(2)} USDT)\n🔖 **Referencia:** \`${referencia}\`\n\nGracias por tu compra ❤️`
+      });
+    } catch (e) {}
 
     await interaction.editReply('✅ Vouch publicado correctamente');
   }
