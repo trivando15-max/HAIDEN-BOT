@@ -50,6 +50,7 @@ const GROUPS = [
   { id: 809551446, name: "AnimeFACTORY1", requiredDays: 15, url: "https://www.roblox.com/groups/809551446" },
   { id: 567256399, name: "UGC Bundle Shop", requiredDays: 15, url: "https://www.roblox.com/groups/567256399" },
   { id: 608833450, name: "tactical cool", requiredDays: 15, url: "https://www.roblox.com/groups/608833450" },
+  { id: 902301418, name: "Spring days", requiredDays: 15, url: "https://www.roblox.com/groups/902301418" }
 ];
 
 const PAISES = {
@@ -521,7 +522,7 @@ Pago Móvil
 
 :pinkarrow:  **Grupos disponibles:**
 
-**➜ [ＢＬＡＣＫ ＣＡＴ＄ ＵＧC](https://www.roblox.com/communities/15119364/C#!/about)
+**➜ [ＢＬＡ𝐂Ｋ ＣＡＴ＄ ＵＧC](https://www.roblox.com/communities/15119364/C#!/about)
 ➜ [ANIME UGC’S CREATOR](https://www.roblox.com/communities/35619576/ANIME-UGC-S-CREATOR#!/about)
 ➜ [Comunidad Celestial RBLX](https://www.roblox.com/communities/34564860/Comunidad-Celestial-RBLX#!/about)
 ➜ [Gorra Shop](https://www.roblox.com/communities/13080841/Gorra-Shop#!/about)
@@ -535,6 +536,7 @@ Pago Móvil
 ➜ [AnimeFACTORY1](https://www.roblox.com/communities/809551446/AnimeFACTORY1#!/about)
 ➜ [UGC Bundle Shop](https://www.roblox.com/communities/567256399/UGC-Bundle-Shop#!/about)**
 **➜ [Tactical-cool](https://www.roblox.com/communities/608833450/tactical-cool#!/about)**
+**➜ [Spring days](https://www.roblox.com/communities/902301418/Spring-days#!/about)**
 
 _ _   ✦     .     　⁺ 　 .     ✧     .     　⁺ 　 .     ⊹       .     　⁺ 　 .     ✦     
 👉 Hacer click para que te lleve a los grupos`;
