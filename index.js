@@ -830,9 +830,12 @@ client.on('interactionCreate', async interaction => {
         }
 
         sesion.paso = 'cantidad';
+        const cantidadBtn = new ActionRowBuilder().addComponents(
+          new ButtonBuilder().setCustomId('open_cantidad_modal').setLabel('Escribir cantidad').setStyle(ButtonStyle.Primary).setEmoji('✏️')
+        );
         await interaction.update({
-          content: `${EMOJI_VERI} Producto: **${producto.nombre}**\n\nEscribí la cantidad:\n\`!cantidad (número)\``,
-          components: []
+          content: `${EMOJI_VERI} Producto: **${producto.nombre}**\n\nTocá el botón para escribir la cantidad o usá \`!cantidad (número)\``,
+          components: [cantidadBtn]
         });
       }
     } catch (e) {
@@ -845,9 +848,34 @@ client.on('interactionCreate', async interaction => {
 
   
   // --- Manejo de botones de usuarios y Modal ---
+  
+  if (interaction.isButton() && interaction.customId === 'open_cantidad_modal') {
+    const sesion = sesiones.get(interaction.user.id);
+    if (!sesion || sesion.paso !== 'cantidad') {
+      return interaction.reply({ content: 'Primero elegí un producto.', ephemeral: true });
+    }
+    const modal = new ModalBuilder()
+      .setCustomId('modal_cantidad')
+      .setTitle('Cantidad de Robux / Pavos');
+
+    const input = new TextInputBuilder()
+      .setCustomId('cantidad_input')
+      .setLabel('Cantidad')
+      .setStyle(TextInputStyle.Short)
+      .setPlaceholder('1000')
+      .setRequired(true);
+
+    modal.addComponents(new ActionRowBuilder().addComponents(input));
+    await interaction.showModal(modal);
+    return;
+  }
+
   if (interaction.isButton() && interaction.customId.startsWith('user_')) {
     const sesion = sesiones.get(interaction.user.id);
     if (!sesion) return interaction.reply({ content: 'Usá `!pagocon` primero.', ephemeral: true });
+
+    // Responder inmediatamente para evitar timeout
+    try { await interaction.deferUpdate(); } catch {}
 
     if (interaction.customId === 'user_add') {
       const modal = new ModalBuilder()
@@ -896,6 +924,27 @@ client.on('interactionCreate', async interaction => {
   if (interaction.isModalSubmit()) {
     const sesion = sesiones.get(interaction.user.id);
     if (!sesion) return interaction.reply({ content: 'Sesión no encontrada.', ephemeral: true });
+
+    if (interaction.customId === 'modal_cantidad') {
+      const cant = parseInt(interaction.fields.getTextInputValue('cantidad_input').trim());
+      if (!cant || cant < 1) {
+        return interaction.reply({ content: '❌ Cantidad inválida.', ephemeral: true });
+      }
+      sesion.cantidad = cant;
+      if (sesion.producto === 'pavos') {
+        await finalizarCompra(interaction.channel, interaction.user.id, sesion);
+        await interaction.reply({ content: '✅ Cantidad guardada. Finalizando compra...', ephemeral: true });
+        return;
+      }
+      if (sesion.producto === 'regalo') {
+        sesion.paso = 'juego';
+        await interaction.reply({ content: `✅ Cantidad: **${cant}**\n\nAhora escribí el juego:\n\`!juego (NombreDelJuego)\``, ephemeral: true });
+        return;
+      }
+      sesion.paso = 'usuario';
+      await interaction.reply({ content: `✅ Cantidad: **${cant}**\n\nAhora escribí tu usuario de Roblox:\n\`!usuario (TuUsuario)\``, ephemeral: true });
+      return;
+    }
 
     if (interaction.customId === 'modal_add_user') {
       const username = interaction.fields.getTextInputValue('username_input').trim();
