@@ -830,13 +830,9 @@ client.on('interactionCreate', async interaction => {
         }
 
         sesion.paso = 'cantidad';
-        const cantidadRow = new ActionRowBuilder().addComponents(
-          new ButtonBuilder().setCustomId('open_cantidad_modal').setLabel('Escribir cantidad').setStyle(ButtonStyle.Primary).setEmoji('✏️')
-        );
         await interaction.update({
-          content: `${EMOJI_VERI} Producto: **${producto.nombre}**\n\nTocá el botón o escribí \`!cantidad (número)\``,
-          components: [cantidadRow]
-        });
+          content: `${EMOJI_VERI} Producto: **${producto.nombre}**\n\nEscribí la cantidad:\n\`!cantidad (número)\``,
+          components: []
         });
       }
     } catch (e) {
@@ -845,27 +841,11 @@ client.on('interactionCreate', async interaction => {
     return;
   }
 
-  if (!interaction.isChatInputCommand()) return;
+  // moved below
 
   
   // --- Manejo de botones de usuarios y Modal ---
-  
-  if (interaction.isButton() && interaction.customId === 'open_cantidad_modal') {
-    const modal = new ModalBuilder()
-      .setCustomId('modal_cantidad')
-      .setTitle('Cantidad de Robux / Pavos');
-    const input = new TextInputBuilder()
-      .setCustomId('cantidad_input')
-      .setLabel('Cantidad')
-      .setStyle(TextInputStyle.Short)
-      .setPlaceholder('1000')
-      .setRequired(true);
-    modal.addComponents(new ActionRowBuilder().addComponents(input));
-    await interaction.showModal(modal);
-    return;
-  }
-
-if (interaction.isButton() && interaction.customId.startsWith('user_')) {
+  if (interaction.isButton() && interaction.customId.startsWith('user_')) {
     const sesion = sesiones.get(interaction.user.id);
     if (!sesion) return interaction.reply({ content: 'Usá `!pagocon` primero.', ephemeral: true });
 
@@ -946,7 +926,9 @@ if (interaction.isButton() && interaction.customId.startsWith('user_')) {
     }
   }
 
-  if (interaction.commandName === 'verificar') {
+  if (!interaction.isChatInputCommand()) return;
+
+    if (interaction.commandName === 'verificar') {
     await interaction.deferReply();
     const username = interaction.options.getString('usuario');
     const userId = await getRobloxUserId(username);
