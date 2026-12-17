@@ -122,12 +122,13 @@ async function loadCompras() {
   return obj;
 }
 
-async function saveCompraLog(clienteId, compra, cantidad, precio, referencia) {
+async function saveCompraLog(clienteId, compra, cantidad, precio, referencia, usdt) {
   const { error } = await supabase.from('compras_log').insert({
     discord_id: clienteId,
     compra: compra,
     cantidad: cantidad,
-    precio: precio,
+    precio_original: precio,
+    precio_usdt: usdt || 0,
     referencia: referencia,
     created_at: new Date().toISOString()
   });
@@ -1257,7 +1258,7 @@ client.on('interactionCreate', async interaction => {
       data.robux += cantidad;
       compradores[cliente.id] = data;
       await saveCompras();
-      await saveCompraLog(cliente.id, producto || compra, cantidad, precio || precioStr, referencia);
+      await saveCompraLog(cliente.id, compra, cantidad, precioStr, referencia, usdtApprox);
 
       const rol = getRolActual(data.dinero);
       const next = getNextRole(data.dinero);
@@ -1299,7 +1300,7 @@ client.on('interactionCreate', async interaction => {
       data.robux += cantidad;
       compradores[cliente.id] = data;
       await saveCompras();
-      await saveCompraLog(cliente.id, producto || compra, cantidad, precio || precioStr, referencia);
+      await saveCompraLog(cliente.id, compra, cantidad, precioStr, referencia, usdtApprox);
 
       const rol = getRolActual(data.dinero);
       const next = getNextRole(data.dinero);
