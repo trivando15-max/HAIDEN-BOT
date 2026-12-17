@@ -322,7 +322,9 @@ async function calcularPrecio(paisKey, cantidad, producto, tipo = 'producto_a_di
     moneda = 'USD';
   }
 
-  return { precioLocal, moneda, precioUSDT: totalUSDT, productoCantidad };
+  const total = tipo === 'producto_a_dinero' ? precioLocal : productoCantidad;
+  const tarifa = tipo === 'producto_a_dinero' ? (precioLocal / (cantidad / 1000)) : precioBase;
+  return { precioLocal, moneda, precioUSDT: totalUSDT, productoCantidad, total, tarifa };
 }
 
 function crearBotonesPaises() {
