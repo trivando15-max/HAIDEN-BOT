@@ -550,7 +550,7 @@ client.on('messageCreate', async (message) => {
       .setAuthor({ name: HEADER })
       .setTitle('🎮 Juegos populares para Regalo')
       .setDescription(
-        '**🎮 Juegos populares para Regalo**\n\n' +
+        
         'Ink Game — Mismo servidor\n' +
         'Blade Ball — Mismo servidor\n' +
         'Dress to Impress — Mismo servidor\n' +
@@ -997,7 +997,7 @@ client.on('interactionCreate', async interaction => {
             .setAuthor({ name: HEADER })
             .setTitle('🎮 Juegos populares para Regalo')
             .setDescription(
-              '**🎮 Juegos populares para Regalo**\n\n' +
+              
               '🍎 Ink Game — Mismo servidor\n' +
               '⚔️ Blade Ball — Mismo servidor\n' +
               '👗 Dress to Impress — Mismo servidor\n' +
@@ -1225,7 +1225,7 @@ client.on('interactionCreate', async interaction => {
         .setAuthor({ name: HEADER })
         .setTitle('🎮 Juegos populares para Regalo')
         .setDescription(
-          '**🎮 Juegos populares para Regalo**\n\n' +
+          
           '🍎 Ink Game — Mismo servidor\n' +
           '⚔️ Blade Ball — Mismo servidor\n' +
           '👗 Dress to Impress — Mismo servidor\n' +
