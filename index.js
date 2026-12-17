@@ -121,6 +121,18 @@ async function loadCompras() {
   }
   return obj;
 }
+
+async function saveCompraLog(clienteId, compra, cantidad, precio, referencia) {
+  const { error } = await supabase.from('compras_log').insert({
+    discord_id: clienteId,
+    compra: compra,
+    cantidad: cantidad,
+    precio: precio,
+    referencia: referencia,
+    created_at: new Date().toISOString()
+  });
+  if (error) console.error('Log save error:', error);
+}
 async function saveCompras() {
   const rows = Object.entries(compradores).map(([id, d]) => ({ discord_id: id, robux: d.robux, dinero: d.dinero, compras: d.compras }));
   const { error } = await supabase.from('compradores').upsert(rows, { onConflict: 'discord_id' });
@@ -1245,6 +1257,7 @@ client.on('interactionCreate', async interaction => {
       data.robux += cantidad;
       compradores[cliente.id] = data;
       await saveCompras();
+      await saveCompraLog(cliente.id, producto || compra, cantidad, precio || precioStr, referencia);
 
       const rol = getRolActual(data.dinero);
       const next = getNextRole(data.dinero);
@@ -1286,6 +1299,7 @@ client.on('interactionCreate', async interaction => {
       data.robux += cantidad;
       compradores[cliente.id] = data;
       await saveCompras();
+      await saveCompraLog(cliente.id, producto || compra, cantidad, precio || precioStr, referencia);
 
       const rol = getRolActual(data.dinero);
       const next = getNextRole(data.dinero);
