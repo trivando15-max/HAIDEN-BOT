@@ -817,6 +817,12 @@ client.on('interactionCreate', async interaction => {
         return await interaction.showModal(modal);
       }
 
+      if (interaction.customId === 'continuar_pedido') {
+        if (!sesion?.usuarios?.length) return interaction.reply({ content: 'Agregá un usuario primero.', ephemeral: true });
+        await finalizarCompra(interaction.channel, interaction.user.id, sesion);
+        return interaction.reply({ content: '✅ Pedido listo. Revisá el resumen en el canal.', ephemeral: true });
+      }
+
       if (interaction.customId.startsWith('user_')) {
         if (!sesion) return interaction.reply({ content: 'Usá !pagocon primero.', ephemeral: true });
 
@@ -904,10 +910,23 @@ client.on('interactionCreate', async interaction => {
       if (interaction.customId === 'modal_add_user') {
         const u = interaction.fields.getTextInputValue('username_input').trim();
         const data = await getRobloxUserData(u);
-        if (!data) return interaction.reply({ content: 'Usuario no encontrado.', ephemeral: true });
+        if (!data) return interaction.reply({ content: '❌ Usuario no encontrado.', ephemeral: true });
         if (!sesion.usuarios) sesion.usuarios = [];
         if (!sesion.usuarios.includes(data.username)) sesion.usuarios.push(data.username);
-        return interaction.reply({ content: 'Agregado: ' + data.username, ephemeral: true });
+        const avatar = await getRobloxAvatar(data.id);
+        const embed = new EmbedBuilder()
+          .setColor(0x00ff88)
+          .setAuthor({ name: HEADER })
+          .setThumbnail(avatar)
+          .setTitle('✅ Usuario agregado')
+          .setDescription(`**Username:** ${data.username}\n**Display:** ${data.displayName}\n\n**Lista:** ${sesion.usuarios.join(', ')}`)
+          .setFooter({ text: FOOTER });
+        const row = new ActionRowBuilder().addComponents(
+          new ButtonBuilder().setCustomId('continuar_pedido').setLabel('Continuar pedido').setStyle(ButtonStyle.Success).setEmoji('➡️'),
+          new ButtonBuilder().setCustomId('user_add').setLabel('Agregar otro').setStyle(ButtonStyle.Secondary),
+          new ButtonBuilder().setCustomId('user_remove').setLabel('Quitar último').setStyle(ButtonStyle.Danger)
+        );
+        return interaction.reply({ embeds: [embed], components: [row], ephemeral: true });
       }
 
       if (interaction.customId === 'modal_add_multi') {
