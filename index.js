@@ -799,17 +799,54 @@ _ _   ✦     .     　⁺ 　 .     ✧     .     　⁺ 　 .     ⊹       . 
 });
 
 client.on('interactionCreate', async interaction => {
-  if (interaction.isButton()) {
-    const sesion = sesiones.get(interaction.user.id);
-    if (!sesion) return interaction.reply({ content: 'Usá `!pagocon` primero.', ephemeral: true });
+  try {
+    if (interaction.isButton()) {
+      const sesion = sesiones.get(interaction.user.id);
 
-    try {
+      if (interaction.customId === 'open_cantidad_modal') {
+        const modal = new ModalBuilder()
+          .setCustomId('modal_cantidad')
+          .setTitle('Cantidad');
+        const input = new TextInputBuilder()
+          .setCustomId('cantidad_input')
+          .setLabel('Cantidad de Robux / Pavos')
+          .setStyle(TextInputStyle.Short)
+          .setPlaceholder('1000')
+          .setRequired(true);
+        modal.addComponents(new ActionRowBuilder().addComponents(input));
+        return await interaction.showModal(modal);
+      }
+
+      if (interaction.customId.startsWith('user_')) {
+        if (!sesion) return interaction.reply({ content: 'Usá !pagocon primero.', ephemeral: true });
+
+        if (interaction.customId === 'user_add') {
+          const modal = new ModalBuilder().setCustomId('modal_add_user').setTitle('Agregar usuario');
+          const input = new TextInputBuilder().setCustomId('username_input').setLabel('Usuario Roblox').setStyle(TextInputStyle.Short).setPlaceholder('pepeelpollo').setRequired(true);
+          modal.addComponents(new ActionRowBuilder().addComponents(input));
+          return await interaction.showModal(modal);
+        }
+        if (interaction.customId === 'user_add_multi') {
+          const modal = new ModalBuilder().setCustomId('modal_add_multi').setTitle('Agregar varios');
+          const input = new TextInputBuilder().setCustomId('usernames_input').setLabel('Usuarios').setStyle(TextInputStyle.Paragraph).setPlaceholder('user1 user2').setRequired(true);
+          modal.addComponents(new ActionRowBuilder().addComponents(input));
+          return await interaction.showModal(modal);
+        }
+        if (interaction.customId === 'user_remove') {
+          if (!sesion.usuarios?.length) return interaction.reply({ content: 'No hay usuarios.', ephemeral: true });
+          const removed = sesion.usuarios.pop();
+          return interaction.reply({ content: 'Eliminado: ' + removed, ephemeral: true });
+        }
+      }
+
+      if (!sesion) return interaction.reply({ content: 'Usá !pagocon primero.', ephemeral: true });
+
       if (interaction.customId.startsWith('pais_')) {
         const pais = interaction.customId.replace('pais_', '');
         sesion.pais = pais;
         sesion.paso = 'producto';
-        await interaction.update({
-          content: `${EMOJI_VERI} País seleccionado: **${PAISES[pais].nombre}**\n\n**Ahora elegí el producto:**`,
+        return interaction.update({
+          content: EMOJI_VERI + ' País: **' + PAISES[pais].nombre + '**\nElegí el producto:',
           components: crearBotonesProductos(),
           embeds: []
         });
@@ -819,292 +856,115 @@ client.on('interactionCreate', async interaction => {
         const prod = interaction.customId.replace('prod_', '');
         sesion.producto = prod;
         const producto = PRODUCTOS[prod];
-
         if (producto.tipo === 'manual') {
-          await interaction.update({
-            content: `${EMOJI_VERI} Producto: **${producto.nombre}**\n\nGracias por la información. A continuación diganos:\n+ Nombre del ${prod === 'limiteds' ? 'Limited' : 'producto'}\n\nEl staff usará \`/vouch\` para registrar la compra.`,
-            components: []
-          });
           sesiones.delete(interaction.user.id);
-          return;
+          return interaction.update({ content: EMOJI_VERI + ' Producto: **' + producto.nombre + '**\nEl staff usará /vouch.', components: [] });
         }
-
         sesion.paso = 'cantidad';
-        await interaction.update({
-          content: `${EMOJI_VERI} Producto: **${producto.nombre}**\n\nEscribí la cantidad:\n\`!cantidad (número)\``,
-          components: []
+        const row = new ActionRowBuilder().addComponents(
+          new ButtonBuilder().setCustomId('open_cantidad_modal').setLabel('Escribir cantidad').setStyle(ButtonStyle.Primary)
+        );
+        return interaction.update({
+          content: EMOJI_VERI + ' Producto: **' + producto.nombre + '**\nTocá el botón o usá !cantidad',
+          components: [row]
         });
       }
-    } catch (e) {
-      console.log('Error en botón:', e);
-    }
-    return;
-  }
-
-  // moved below
-
-  
-  // --- Manejo de botones de usuarios y Modal ---
-  if (interaction.isButton() && interaction.customId.startsWith('user_')) {
-    const sesion = sesiones.get(interaction.user.id);
-    if (!sesion) return interaction.reply({ content: 'Usá `!pagocon` primero.', ephemeral: true });
-
-    if (interaction.customId === 'user_add') {
-      const modal = new ModalBuilder()
-        .setCustomId('modal_add_user')
-        .setTitle('Elija el user que desea en su pedido');
-
-      const input = new TextInputBuilder()
-        .setCustomId('username_input')
-        .setLabel('Usuario de Roblox')
-        .setStyle(TextInputStyle.Short)
-        .setPlaceholder('pepeelpollo')
-        .setRequired(true);
-
-      modal.addComponents(new ActionRowBuilder().addComponents(input));
-      await interaction.showModal(modal);
       return;
     }
 
-    if (interaction.customId === 'user_add_multi') {
-      const modal = new ModalBuilder()
-        .setCustomId('modal_add_multi')
-        .setTitle('Agregar varios usuarios');
+    if (interaction.isModalSubmit()) {
+      const sesion = sesiones.get(interaction.user.id);
+      if (!sesion) return interaction.reply({ content: 'Sesión no encontrada.', ephemeral: true });
 
-      const input = new TextInputBuilder()
-        .setCustomId('usernames_input')
-        .setLabel('Usuarios separados por espacio o coma')
-        .setStyle(TextInputStyle.Paragraph)
-        .setPlaceholder('usuario1 usuario2 usuario3')
-        .setRequired(true);
-
-      modal.addComponents(new ActionRowBuilder().addComponents(input));
-      await interaction.showModal(modal);
-      return;
-    }
-
-    if (interaction.customId === 'user_remove') {
-      if (!sesion.usuarios || sesion.usuarios.length === 0) {
-        return interaction.reply({ content: 'No hay usuarios para quitar.', ephemeral: true });
-      }
-      const removed = sesion.usuarios.pop();
-      await interaction.reply({ content: `✅ Se eliminó el último usuario: **${removed}**\nLista actual: ${sesion.usuarios.join(', ') || 'vacía'}`, ephemeral: true });
-      return;
-    }
-  }
-
-  if (interaction.isModalSubmit()) {
-    const sesion = sesiones.get(interaction.user.id);
-    if (!sesion) return interaction.reply({ content: 'Sesión no encontrada.', ephemeral: true });
-
-    if (interaction.customId === 'modal_add_user') {
-      const username = interaction.fields.getTextInputValue('username_input').trim();
-      const robloxData = await getRobloxUserData(username);
-      if (!robloxData) return interaction.reply({ content: '❌ Usuario de Roblox no encontrado.', ephemeral: true });
-
-      if (!sesion.usuarios) sesion.usuarios = [];
-      if (!sesion.usuarios.includes(robloxData.username)) sesion.usuarios.push(robloxData.username);
-
-      await interaction.reply({ content: `✅ Usuario agregado: **${robloxData.username}**\nLista: ${sesion.usuarios.join(', ')}`, ephemeral: true });
-      return;
-    }
-
-    if (interaction.customId === 'modal_add_multi') {
-      const text = interaction.fields.getTextInputValue('usernames_input');
-      const usernames = text.split(/[\s,]+/).filter(Boolean);
-      if (!sesion.usuarios) sesion.usuarios = [];
-      let added = [];
-      for (const u of usernames) {
-        const data = await getRobloxUserData(u);
-        if (data && !sesion.usuarios.includes(data.username)) {
-          sesion.usuarios.push(data.username);
-          added.push(data.username);
+      if (interaction.customId === 'modal_cantidad') {
+        const cant = parseInt(interaction.fields.getTextInputValue('cantidad_input'));
+        if (!cant || cant < 1) return interaction.reply({ content: 'Cantidad inválida.', ephemeral: true });
+        sesion.cantidad = cant;
+        if (sesion.producto === 'pavos') {
+          await finalizarCompra(interaction.channel, interaction.user.id, sesion);
+          return interaction.reply({ content: 'Finalizando...', ephemeral: true });
         }
+        if (sesion.producto === 'regalo') {
+          sesion.paso = 'juego';
+          return interaction.reply({ content: 'Cantidad: ' + cant + '\nUsá !juego (Nombre)', ephemeral: true });
+        }
+        sesion.paso = 'usuario';
+        return interaction.reply({ content: 'Cantidad: ' + cant + '\nUsá !usuario (TuUsuario)', ephemeral: true });
       }
-      await interaction.reply({ content: `✅ Agregados: ${added.join(', ') || 'ninguno'}\nLista actual: ${sesion.usuarios.join(', ')}`, ephemeral: true });
+
+      if (interaction.customId === 'modal_add_user') {
+        const u = interaction.fields.getTextInputValue('username_input').trim();
+        const data = await getRobloxUserData(u);
+        if (!data) return interaction.reply({ content: 'Usuario no encontrado.', ephemeral: true });
+        if (!sesion.usuarios) sesion.usuarios = [];
+        if (!sesion.usuarios.includes(data.username)) sesion.usuarios.push(data.username);
+        return interaction.reply({ content: 'Agregado: ' + data.username, ephemeral: true });
+      }
+
+      if (interaction.customId === 'modal_add_multi') {
+        const text = interaction.fields.getTextInputValue('usernames_input');
+        const names = text.split(/[\s,]+/).filter(Boolean);
+        if (!sesion.usuarios) sesion.usuarios = [];
+        const added = [];
+        for (const n of names) {
+          const d = await getRobloxUserData(n);
+          if (d && !sesion.usuarios.includes(d.username)) {
+            sesion.usuarios.push(d.username);
+            added.push(d.username);
+          }
+        }
+        return interaction.reply({ content: 'Agregados: ' + (added.join(', ') || 'ninguno'), ephemeral: true });
+      }
       return;
     }
-  }
 
-  if (!interaction.isChatInputCommand()) return;
+    if (!interaction.isChatInputCommand()) return;
+
+    await interaction.deferReply();
 
     if (interaction.commandName === 'verificar') {
-    await interaction.deferReply();
-    const username = interaction.options.getString('usuario');
-    const userId = await getRobloxUserId(username);
-    if (!userId) return interaction.editReply('❌ Usuario no encontrado.');
-    const avatar = await getRobloxAvatar(userId);
-
-    let elegibles = 0, espera = 0, noUnido = 0;
-    let txtE = '', txtEs = '', txtN = '';
-
-    for (const g of GROUPS) {
-      const m = await getMembership(g.id, userId);
-      if (!m) {
-        noUnido++;
-        txtN += `${EMOJI_RED} ${EMOJI_ROBLOX} [${g.name}](${g.url})\n└ No pertenece al grupo\n\n`;
-      } else if (m.days >= g.requiredDays) {
-        elegibles++;
-        txtE += `${EMOJI_VERI} ${EMOJI_ROBLOX} [${g.name}](${g.url})\n└ Cumple ${m.days}/15 días\n\n`;
-      } else {
-        espera++;
-        txtEs += `${EMOJI_ORANGE} ${EMOJI_ROBLOX} [${g.name}](${g.url})\n└ Lleva ${m.days}/15 días\n\n`;
+      const username = interaction.options.getString('usuario');
+      const userData = await getRobloxUserData(username);
+      if (!userData) return interaction.editReply('Usuario no encontrado.');
+      const avatar = await getRobloxAvatar(userData.id);
+      let desc = '';
+      let elegibles = 0, espera = 0, sin = 0;
+      for (const g of GROUPS) {
+        const mem = await getMembership(g.id, userData.id);
+        if (!mem) { sin++; desc += EMOJI_RED + ' ' + g.name + '\n'; }
+        else if (mem.days >= 15) { elegibles++; desc += EMOJI_VERI + ' ' + g.name + ' (' + mem.days + ' días)\n'; }
+        else { espera++; desc += EMOJI_ORANGE + ' ' + g.name + ' (' + mem.days + '/15)\n'; }
       }
+      const embed = new EmbedBuilder()
+        .setColor(0x5865F2)
+        .setAuthor({ name: HEADER })
+        .setThumbnail(avatar)
+        .setDescription('**Resumen:** ' + elegibles + ' elegibles, ' + espera + ' espera, ' + sin + ' sin unirse\n\n' + desc)
+        .setFooter({ text: FOOTER });
+      return interaction.editReply({ embeds: [embed] });
     }
 
-    let desc = `# ${EMOJI_FELIZ} Verificación de ${username}\n`;
-    desc += `**RESUMEN DE VERIFICACIÓN**\n`;
-    desc += `${EMOJI_VERI} ${elegibles} elegibles  ${EMOJI_ORANGE} ${espera} en espera  ${EMOJI_RED} ${noUnido} sin unirse\n`;
-    desc += `${GROUPS.length} grupos configurados\n\n`;
-
-    if (elegibles) desc += `**GRUPOS ELEGIBLES (${elegibles})**\n${txtE}`;
-    if (espera) desc += `**EN ESPERA (${espera})**\n${txtEs}`;
-    if (noUnido) desc += `**SIN UNIRSE (${noUnido})**\n${txtN}`;
-
-    const embed = new EmbedBuilder()
-      .setColor(0x5865F2)
-      .setAuthor({ name: HEADER })
-      .setThumbnail(avatar)
-      .setDescription(desc.slice(0, 4096))
-      .setFooter({ text: FOOTER });
-
-    await interaction.editReply({ embeds: [embed] });
-  }
-
-  if (interaction.commandName === 'vouch') {
-    await interaction.deferReply({ ephemeral: true });
-
-    const discordUser = interaction.options.getUser('discord');
-    const compra = interaction.options.getString('compra');
-    const precio = interaction.options.getString('precio');
-    const referencia = interaction.options.getString('referencia') || 'Manual';
-
-    const userId = discordUser.id;
-    let precioUSDT = parseFloat(precio.replace(/[^\d.]/g, '')) || 0;
-
-    if (!compradores[userId]) compradores[userId] = { robux: 0, dinero: 0, compras: 0 };
-    compradores[userId].dinero += precioUSDT;
-    compradores[userId].compras += 1;
-    saveCompras();
-    await asignarRolComprador(interaction.guild, userId, compradores[userId].dinero);
-
-    const data = compradores[userId];
-    const next = getNextRole(data.dinero);
-    const progressBar = createProgressBar(data.dinero, next?.min || 2000);
-    const faltante = next ? `Faltan **${next.needed.toFixed(2)} USDT**` : 'Máximo rango';
-
-    const ch = client.channels.cache.get(VOUCH_CHANNEL_ID);
-    if (ch) {
+    if (interaction.commandName === 'perfil') {
+      const user = interaction.options.getUser('usuario') || interaction.user;
+      const data = compradores[user.id] || { robux: 0, dinero: 0, compras: 0 };
+      const rol = getRolActual(data.dinero);
       const embed = new EmbedBuilder()
         .setColor(0x00ff88)
         .setAuthor({ name: HEADER })
-        .setTitle('🛒 ¡Nueva compra registrada!')
-        .setDescription(`**<@${userId}>** ha realizado una compra en **Haiden Store**.`)
-        .addFields(
-          { name: '👤 Cliente', value: `<@${userId}>`, inline: true },
-          { name: '🔖 Referencia', value: `\`${referencia}\``, inline: true },
-          { name: '📦 Compra', value: compra, inline: true },
-          { name: '💵 Precio', value: `${precio}\n(${precioUSDT.toFixed(2)} USDT)`, inline: true },
-          { name: '📊 Progreso', value: `${progressBar}\n${faltante}` }
-        )
-        .setFooter({ text: FOOTER })
-        .setTimestamp();
-      await ch.send({ embeds: [embed] });
+        .setTitle('Perfil de ' + user.username)
+        .setDescription(EMOJI_STAR + ' **Rango:** ' + rol.nombre + '\n' + EMOJI_ROBUX + ' **Robux:** ' + data.robux + '\n' + EMOJI_MONEY + ' **Gastado:** $' + data.dinero.toFixed(2) + '\n' + EMOJI_BAGS + ' **Compras:** ' + data.compras)
+        .setFooter({ text: FOOTER });
+      return interaction.editReply({ embeds: [embed] });
     }
 
-    try {
-      await discordUser.send({
-        content: `✅ **Compra registrada**\n\nHola <@${userId}>, se ha registrado tu compra en **Haiden Store**.\n\n📦 **Producto:** ${compra}\n💵 **Precio:** ${precio} (${precioUSDT.toFixed(2)} USDT)\n🔖 **Referencia:** \`${referencia}\`\n\nGracias por tu compra ❤️`
-      });
-    } catch (e) {}
+    return interaction.editReply('Comando disponible. Usá !pagocon, !juegos, etc.');
 
-    await interaction.editReply('✅ Vouch publicado correctamente');
-  }
-
-  if (interaction.commandName === 'top') {
-    const sorted = Object.entries(compradores).sort((a, b) => b[1].robux - a[1].robux).slice(0, 10);
-    if (!sorted.length) return interaction.reply('No hay datos.');
-    let desc = '# 🏆 Los compradores más destacados\n\n';
-    sorted.forEach(([id, d], i) => {
-      const rol = getRolActual(d.dinero);
-      desc += `**#${i + 1}** <@${id}>\n${EMOJI_ROBUX} ${d.robux.toLocaleString()} Robux • $${d.dinero.toFixed(2)} USD  ${d.compras} compra(s)\n🏆 ${rol.nombre}\n━━━━━━━━━━━━━━━━━━━━\n`;
-    });
-    const embed = new EmbedBuilder().setColor(0xFFD700).setAuthor({ name: HEADER }).setDescription(desc).setFooter({ text: FOOTER });
-    await interaction.reply({ embeds: [embed] });
-  }
-
-  if (interaction.commandName === 'perfil') {
-    const user = interaction.options.getUser('usuario') || interaction.user;
-    const data = compradores[user.id] || { robux: 0, dinero: 0, compras: 0 };
-    const rol = getRolActual(data.dinero);
-    const next = getNextRole(data.dinero);
-    const progressBar = createProgressBar(data.dinero, next?.min || 2000);
-    const faltante = next ? `Faltan **${next.needed.toFixed(2)} USDT**` : 'Máximo rango';
-
-    let rolActual = rol.nombre;
-    try {
-      const member = await interaction.guild.members.fetch(user.id);
-      const role = interaction.guild.roles.cache.get(rol.id);
-      if (role) rolActual = role.name;
-    } catch (e) {}
-
-    const embed = new EmbedBuilder()
-      .setColor(0x5865F2)
-      .setAuthor({ name: HEADER })
-      .setThumbnail(user.displayAvatarURL({ size: 256 }))
-      .setDescription(
-        `# ${EMOJI_FELIZ} 𝐏𝐞𝐫𝐟𝐢𝐥 𝐝𝐞: ${user.username}\n\n` +
-        `${EMOJI_STAR} **𝐑𝐀𝐍𝐆𝐎**\n${rolActual}\n\n` +
-        `${EMOJI_ROBUX} **𝐑𝐎𝐁𝐔𝐗 𝐂𝐎𝐌𝐏𝐑𝐀𝐃𝐎𝐒**\n${data.robux.toLocaleString()}\n\n` +
-        `${EMOJI_MONEY} **𝐃𝐈𝐍𝐄𝐑𝐎 𝐆𝐀𝐒𝐓𝐀𝐃𝐎**\n$${data.dinero.toFixed(2)}\n\n` +
-        `${EMOJI_BAGS} **𝐂𝐎𝐌𝐏𝐑𝐀𝐒**\n${data.compras}\n\n` +
-        `📊 **Progreso:**\n${progressBar}\n${faltante}`
-      )
-      .setFooter({ text: FOOTER });
-
-    await interaction.reply({ embeds: [embed] });
-  }
-
-  if (interaction.commandName === 'precio') {
-    await interaction.deferReply();
-    const tipo = interaction.options.getString('tipo');
-    const metodo = interaction.options.getString('metodo');
-    const cantidad = interaction.options.getNumber('cantidad');
-    const pais = interaction.options.getString('pais');
-    const result = await calcularPrecio(pais, cantidad, metodo, tipo);
-    if (!result) return interaction.editReply('❌ Error al calcular.');
-
-    const p = PAISES[pais];
-    const m = METODOS_ROBUX[metodo];
-
-    let desc = `### ${p.flag} ${p.nombre}\n\n`;
-
-    if (tipo === 'producto_a_dinero') {
-      desc += `${EMOJI_ROBUX} **Cantidad:**\n\`${cantidad.toLocaleString()} ${metodo === 'pavos' ? 'Pavos' : 'Robux'}\`\n\n`;
-      desc += `**Método:** ${m.nombre}\n\n`;
-      desc += `💰 **Precio total:**\n# \`${result.precioLocal.toLocaleString(undefined, { maximumFractionDigits: 2 })} ${result.moneda}\`\n`;
-      desc += `Equivalente: \`${result.precioUSDT.toFixed(2)} USDT\`\n\n`;
-    } else {
-      desc += `💰 **Dinero:**\n\`${cantidad.toLocaleString(undefined, { maximumFractionDigits: 2 })} ${result.moneda}\`\n\n`;
-      desc += `**Método:** ${m.nombre}\n\n`;
-      desc += `${EMOJI_ROBUX} **Podés comprar:**\n# \`${result.productoCantidad.toLocaleString()} ${metodo === 'pavos' ? 'Pavos' : 'Robux'}\`\n\n`;
+  } catch (e) {
+    console.error('interaction error:', e);
+    if (!interaction.replied && !interaction.deferred) {
+      await interaction.reply({ content: 'Error interno.', ephemeral: true }).catch(() => {});
     }
-
-    desc += `━━━━━━━━━━━━━━━━━━━━\n\n🛍️ **Haiden Store**\n_Cotización automática_`;
-
-    const embed = new EmbedBuilder()
-      .setColor(0x00ff88)
-      .setAuthor({ name: HEADER })
-      .setDescription(desc)
-      .setFooter({ text: FOOTER });
-
-    await interaction.editReply({ embeds: [embed] });
   }
 });
-
-const app = express();
-const PORT = process.env.PORT || 3000;
-app.get('/', (req, res) => res.send('Bot online'));
-app.listen(PORT, () => console.log(`Web server on port ${PORT}`));
 
 client.login(process.env.DISCORD_TOKEN);
