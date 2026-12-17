@@ -385,7 +385,7 @@ async function finalizarCompra(channel, userId, sesion) {
   const resumen = 
     `**📋 RESUMEN DE COMPRA**\n` +
     `Cliente: <@${userId}>\n` +
-    (sesion.usuarios?.length ? `Usuarios Roblox: ${sesion.usuarios.join(', ')}\n` : '') +
+    (sesion.usuarios?.length ? `Usuarios Roblox:\n${sesion.usuarios.map(u => `• ${u} (${(sesion.cantidades?.[u] || 0).toLocaleString()})`).join('\n')}\n` : '') +
     `Producto: ${producto.nombre}\n` +
     `Cantidad: ${sesion.cantidad.toLocaleString()} ${sesion.producto === 'pavos' ? 'Pavos' : 'Robux'}\n` +
     (sesion.juego ? `Juego: ${sesion.juego}\n` : '') +
@@ -1013,7 +1013,7 @@ client.on('interactionCreate', async interaction => {
               .setAuthor({ name: HEADER })
               .setThumbnail(avatar)
               .setTitle('✅ ' + d.username)
-              .setDescription('**Display Name:** ' + (d.displayName || d.username))
+              .setDescription('**Display Name:** ' + (d.displayName || d.username) + '\n**Robux:** ' + ((d.cant || sesion.cantidades?.[d.username] || 0).toLocaleString()))
               .setFooter({ text: FOOTER });
             await interaction.channel.send({ embeds: [embed] });
           } catch (err) {
