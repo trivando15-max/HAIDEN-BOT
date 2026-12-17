@@ -488,33 +488,33 @@ client.on('messageCreate', async (message) => {
     const embed = new EmbedBuilder()
       .setColor(0x5865F2)
       .setAuthor({ name: HEADER })
-      .setTitle('🎮 Juegos Compatibles para Ingame / Regalo')
+      .setTitle('🎮 Juegos populares para Regalo')
       .setDescription(
-        '**🟢 Globales y muy populares**\n' +
-        '1. Blox Fruits — Entrega global\n' +
-        '2. Adopt Me! — Entrega global\n' +
-        '3. Pet Simulator 99 — Entrega global\n' +
-        '4. Brookhaven — Entrega global\n' +
-        '5. Tower of Hell — Entrega global\n\n' +
-        '**🟡 No globales pero populares**\n' +
-        '6. Murder Mystery 2 — Debe estar en el juego\n' +
-        '7. Jailbreak — Debe estar en el juego\n' +
-        '8. Arsenal — Debe estar en el juego\n' +
-        '9. BedWars — Debe estar en el juego\n' +
-        '10. Doors — Debe estar en el juego\n\n' +
-        '**🔵 Globales menos populares**\n' +
-        '11. Pls Donate — Entrega global\n' +
-        '12. Da Hood — Entrega global\n' +
-        '13. Royale High — Entrega global\n' +
-        '14. Theme Park Tycoon 2 — Entrega global\n' +
-        '15. Welcome to Bloxburg — Entrega global\n' +
-        '16. Piggy — Entrega global\n\n' +
-        '_🟢 = Entrega global (aunque esté desconectado)_\n' +
-        '_🟡 = Debe estar dentro del juego_'
+        '**Top 20 juegos**\n\n' +
+        '1. Ink Game\n' +
+        '2. Blade Ball\n' +
+        '3. Dress to Impress\n' +
+        '4. Blox Fruits\n' +
+        '5. Rivals\n' +
+        '6. Baddies\n' +
+        '7. Da Hood\n' +
+        '8. Roba un Huevo\n' +
+        '9. Steal a Brainrot\n' +
+        '10. 99 Nights in the Forest\n' +
+        '11. Adopt Me\n' +
+        '12. Brookhaven\n' +
+        '13. Tower of Hell\n' +
+        '14. Pet Simulator 99\n' +
+        '15. Murder Mystery 2\n' +
+        '16. Jailbreak\n' +
+        '17. Arsenal\n' +
+        '18. BedWars\n' +
+        '19. Doors\n' +
+        '20. Grow a Garden\n\n' +
+        'Usá el botón del formulario para escribir el juego.'
       )
       .setFooter({ text: FOOTER });
-    await message.reply({ embeds: [embed] });
-    return;
+    return message.reply({ embeds: [embed] });
   }
 
   if (message.content.startsWith('!decir') && message.member?.permissions.has(PermissionFlagsBits.Administrator)) {
