@@ -461,6 +461,7 @@ client.once('ready', async () => {
       .addUserOption(o => o.setName('discord').setDescription('Usuario de Discord del cliente').setRequired(true))
       .addStringOption(o => o.setName('compra').setDescription('Producto comprado').setRequired(true))
       .addStringOption(o => o.setName('precio').setDescription('Precio pagado').setRequired(true))
+      .addNumberOption(o => o.setName('cantidad').setDescription('Cantidad de Robux').setRequired(true))
       .addStringOption(o => o.setName('referencia').setDescription('Referencia o ticket').setRequired(false)),
     new SlashCommandBuilder().setName('top').setDescription('Top compradores'),
     new SlashCommandBuilder().setName('juegos').setDescription('Lista de juegos para regalo'),
@@ -1273,18 +1274,16 @@ client.on('interactionCreate', async interaction => {
       const cliente = interaction.options.getUser('discord');
       const compra = interaction.options.getString('compra');
       const precioStr = interaction.options.getString('precio');
+      const cantidad = interaction.options.getNumber('cantidad') || 0;
       const referencia = interaction.options.getString('referencia') || interaction.channel.name;
 
-      // Extraer número del precio (USDT aproximado)
       const precioNum = parseFloat(precioStr.replace(/[^0-9.]/g, '')) || 0;
-      const usdtApprox = precioNum > 100 ? precioNum / 20 : precioNum; // rough
+      const usdtApprox = precioNum > 100 ? precioNum / 20 : precioNum;
 
       const data = compradores[cliente.id] || { robux: 0, dinero: 0, compras: 0 };
       data.dinero += usdtApprox;
       data.compras += 1;
-      // robux estimado si es via grupo
-      const robuxMatch = compra.match(/(\d[\d,]*)/);
-      if (robuxMatch) data.robux += parseInt(robuxMatch[1].replace(/,/g, '')) || 0;
+      data.robux += cantidad;
       compradores[cliente.id] = data;
       await saveCompras();
 
@@ -1295,15 +1294,16 @@ client.on('interactionCreate', async interaction => {
       const embed = new EmbedBuilder()
         .setColor(0x00ff88)
         .setAuthor({ name: HEADER })
-        .setDescription(
-          '# ¡Nueva compra registrada!\n' +
-          cliente.toString() + ' ha realizado una compra en Haiden Store.\n\n' +
-          '**Cliente**\n' + cliente.toString() + '\n\n' +
-          '**Referencia**\n`' + referencia + '`\n\n' +
-          '**Compra**\n' + compra + '\n\n' +
-          '**Precio**\n' + precioStr + '\n\n' +
-          '**Rango**\n' + rol.nombre + '\n\n' +
-          '**Progreso**\n' + barra + (next ? '\nFaltan ' + next.needed.toFixed(2) + ' USDT' : '')
+        .setTitle('🛒 ¡Nueva compra registrada!')
+        .setDescription(cliente.toString() + ' ha realizado una compra en Haiden Store.')
+        .addFields(
+          { name: '👤 Cliente', value: cliente.toString(), inline: true },
+          { name: '📋 Referencia', value: '`' + referencia + '`', inline: true },
+          { name: '🛒 Compra', value: compra, inline: true },
+          { name: '💎 Cantidad', value: cantidad.toLocaleString() + ' Robux', inline: true },
+          { name: '💵 Precio', value: precioStr, inline: true },
+          { name: '🏆 Rango', value: rol.nombre, inline: true },
+          { name: '📊 Progreso', value: barra + (next ? '\nFaltan ' + next.needed.toFixed(2) + ' USDT' : ''), inline: false }
         )
         .setFooter({ text: FOOTER });
 
