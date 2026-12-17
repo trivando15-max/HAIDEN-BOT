@@ -1077,19 +1077,23 @@ client.on('interactionCreate', async interaction => {
       const userData = await getRobloxUserData(username);
       if (!userData) return interaction.editReply('Usuario no encontrado.');
       const avatar = await getRobloxAvatar(userData.id);
-      let desc = '';
-      let elegibles = 0, espera = 0, sin = 0;
+      let elegibles = [], espera = [], sin = [];
       for (const g of GROUPS) {
         const mem = await getMembership(g.id, userData.id);
-        if (!mem) { sin++; desc += EMOJI_RED + ' ' + g.name + '\n'; }
-        else if (mem.days >= 15) { elegibles++; desc += EMOJI_VERI + ' ' + g.name + ' (' + mem.days + ' días)\n'; }
-        else { espera++; desc += EMOJI_ORANGE + ' ' + g.name + ' (' + mem.days + '/15)\n'; }
+        const link = `https://www.roblox.com/groups/${g.id}`;
+        if (!mem) sin.push(`  [${g.name}](${link})\n└ No pertenece al grupo`);
+        else if (mem.days >= 15) elegibles.push(`  [${g.name}](${link})\n└ Cumple ${mem.days}/15 días`);
+        else espera.push(`  [${g.name}](${link})\n└ Lleva ${mem.days}/15 días`);
       }
+      let desc = `# ${EMOJI_FELIZ} Verificación de ${userData.username}\n**RESUMEN DE VERIFICACIÓN**\n${EMOJI_VERI} ${elegibles.length} elegibles  ${EMOJI_ORANGE} ${espera.length} en espera  ${EMOJI_RED} ${sin.length} sin unirse\n${GROUPS.length} grupos configurados\n\n`;
+      if (elegibles.length) desc += `**GRUPOS ELEGIBLES (${elegibles.length})**\n${elegibles.join('\n\n')}\n\n`;
+      if (espera.length) desc += `**EN ESPERA (${espera.length})**\n${espera.join('\n\n')}\n\n`;
+      if (sin.length) desc += `**SIN UNIRSE (${sin.length})**\n${sin.join('\n\n')}`;
       const embed = new EmbedBuilder()
         .setColor(0x5865F2)
         .setAuthor({ name: HEADER })
         .setThumbnail(avatar)
-        .setDescription('**Resumen:** ' + elegibles + ' elegibles, ' + espera + ' espera, ' + sin + ' sin unirse\n\n' + desc)
+        .setDescription(desc)
         .setFooter({ text: FOOTER });
       return interaction.editReply({ embeds: [embed] });
     }
