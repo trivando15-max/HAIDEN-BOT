@@ -1131,10 +1131,30 @@ client.on('interactionCreate', async interaction => {
     }
 
     if (interaction.commandName === 'precio') {
-      return interaction.editReply('Usá el comando con las opciones o escribí !precio para la versión guiada.');
+      const tipo = interaction.options.getString('tipo') || 'a_robux';
+      const cantidad = interaction.options.getNumber('cantidad');
+      const pais = interaction.options.getString('pais');
+      const embed = await crearEmbedPrecio(pais, cantidad, tipo);
+      if (!embed) return interaction.editReply('País no válido.');
+      return interaction.editReply({ embeds: [embed] });
     }
     if (interaction.commandName === 'top') {
-      return interaction.editReply('Top de compradores (próximamente en esta versión).');
+      const sorted = Object.entries(compradores).sort((a,b) => b[1].robux - a[1].robux).slice(0,10);
+      let desc = '';
+      for (let i = 0; i < sorted.length; i++) {
+        const [id, d] = sorted[i];
+        const user = await client.users.fetch(id).catch(() => null);
+        const name = user ? user.username : 'Unknown';
+        desc += `**#${i+1}** ${name}\n${EMOJI_ROBUX} ${d.robux.toLocaleString()} Robux • $${d.dinero.toFixed(2)} • ${d.compras} compra(s)\n━━━━━━━━━━━━━━━━━━━━\n`;
+      }
+      if (!desc) desc = 'Aún no hay compradores registrados.';
+      const embed = new EmbedBuilder()
+        .setColor(0x5865F2)
+        .setAuthor({ name: HEADER })
+        .setTitle('Top 10 Compradores')
+        .setDescription(desc)
+        .setFooter({ text: FOOTER });
+      return interaction.editReply({ embeds: [embed] });
     }
     return interaction.editReply('Comando disponible. Usá !pagocon, !juegos, etc.');
 
