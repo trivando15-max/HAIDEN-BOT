@@ -1,8 +1,14 @@
 const { Client, GatewayIntentBits, EmbedBuilder, SlashCommandBuilder, REST, Routes, PermissionFlagsBits, ActionRowBuilder, ButtonBuilder, ButtonStyle, ModalBuilder, TextInputBuilder, TextInputStyle } = require('discord.js');
 const axios = require('axios');
+const { createClient } = require('@supabase/supabase-js');
 const fs = require('fs');
 const express = require('express');
 require('dotenv').config();
+
+const supabase = createClient(
+  'https://touerkkcyxfudayyeseo.supabase.co',
+  'sb_publishable_c_s-u-mghuZbdRLUWJOKUQ_YAwPqGJr'
+);
 
 const client = new Client({ intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent, GatewayIntentBits.GuildMembers] });
 
@@ -90,12 +96,20 @@ const METODOS_ROBUX = {
   pavos:   { nombre: 'Pavos',    precio: 5.82 }
 };
 
-function loadCompras() {
-  if (!fs.existsSync(COMPRAS_FILE)) return {};
-  try { return JSON.parse(fs.readFileSync(COMPRAS_FILE, 'utf8')); } catch { return {}; }
+async function loadCompras() {
+  const { data, error } = await supabase.from('compradores').select('*');
+  if (error) { console.error('Supabase load error:', error); return {}; }
+  const obj = {};
+  (data || []).forEach(row => { obj[row.discord_id] = { robux: row.robux || 0, dinero: row.dinero || 0, compras: row.compras || 0 }; });
+  return obj;
 }
-function saveCompras() { fs.writeFileSync(COMPRAS_FILE, JSON.stringify(compradores, null, 2)); }
-let compradores = loadCompras();
+async function saveCompras() {
+  const rows = Object.entries(compradores).map(([id, d]) => ({ discord_id: id, robux: d.robux, dinero: d.dinero, compras: d.compras }));
+  const { error } = await supabase.from('compradores').upsert(rows, { onConflict: 'discord_id' });
+  if (error) console.error('Supabase save error:', error);
+}
+let compradores = {};
+(async () => { compradores = await loadCompras(); })();
 
 function loadPedidos() {
   if (!fs.existsSync(PEDIDOS_FILE)) return {};
@@ -664,7 +678,7 @@ _ _   ✦     .     　⁺ 　 .     ✧     .     　⁺ 　 .     ⊹       . 
       if (producto.toLowerCase().includes('robux') || producto.toLowerCase().includes('pavos')) {
         compradores[userId].robux += cantidad;
       }
-      saveCompras();
+      await saveCompras();
 
       await asignarRolComprador(message.guild, userId, compradores[userId].dinero);
 
