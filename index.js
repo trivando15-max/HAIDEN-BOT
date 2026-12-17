@@ -385,9 +385,9 @@ async function finalizarCompra(channel, userId, sesion) {
   const resumen = 
     `**📋 RESUMEN DE COMPRA**\n` +
     `Cliente: <@${userId}>\n` +
-    (sesion.usuarios?.length ? `Usuarios Roblox:\n${sesion.usuarios.map(u => `• ${u}: ${(sesion.cantidades?.[u] || 0).toLocaleString()} Robux`).join('\n')}\n` : '') +
+    (sesion.usuarios?.length ? `Usuarios Roblox: ${sesion.usuarios.join(', ')}\n` : '') +
     `Producto: ${producto.nombre}\n` +
-    `Cantidad total: ${sesion.cantidad.toLocaleString()} ${sesion.producto === 'pavos' ? 'Pavos' : 'Robux'}\n` +
+    `Cantidad: ${sesion.cantidad.toLocaleString()} ${sesion.producto === 'pavos' ? 'Pavos' : 'Robux'}\n` +
     (sesion.juego ? `Juego: ${sesion.juego}\n` : '') +
     `País: ${pais.nombre}\n` +
     `Precio: ${precioTexto}\n` +
@@ -491,28 +491,26 @@ client.on('messageCreate', async (message) => {
       .setAuthor({ name: HEADER })
       .setTitle('🎮 Juegos populares para Regalo')
       .setDescription(
-        '**🎮 Top juegos con sistema de Regalo**\n\n' +
-        '1. Ink Game\n' +
-        '2. Blade Ball\n' +
-        '3. Dress to Impress\n' +
-        '4. Blox Fruits\n' +
-        '5. Rivals\n' +
-        '6. Baddies\n' +
-        '7. Da Hood\n' +
-        '8. Roba un Huevo\n' +
-        '9. Steal a Brainrot\n' +
-        '10. 99 Nights in the Forest\n' +
-        '11. Adopt Me\n' +
-        '12. Brookhaven\n' +
-        '13. Tower of Hell\n' +
-        '14. Pet Simulator 99\n' +
-        '15. Pls Donate — Items\n' +
-        '16. Jailbreak\n' +
-        '17. Arsenal\n' +
-        '18. BedWars\n' +
-        '19. Doors\n' +
-        '20. Grow a Garden\n\n' +
-        'Usá el botón del formulario para escribir el juego.'
+        '**🎮 Juegos Compatibles para Ingame / Regalo**\n\n' +
+        '**🌍 Globales y muy populares**\n' +
+        '🍎 Blox Fruits — Entrega global\n' +
+        '🐶 Adopt Me! — Entrega global\n' +
+        '🥚 Pet Simulator 99 — Entrega global\n' +
+        '🏠 Brookhaven — Entrega global\n' +
+        '🗼 Tower of Hell — Entrega global\n\n' +
+        '**🎮 No globales pero populares**\n' +
+        '🔪 Jailbreak — Debe estar en el juego\n' +
+        '🔫 Arsenal — Debe estar en el juego\n' +
+        '🛏️ BedWars — Debe estar en el juego\n' +
+        '🚪 Doors — Debe estar en el juego\n\n' +
+        '**🌍 Globales menos populares**\n' +
+        '💰 Pls Donate — Entrega global\n' +
+        '🏙️ Da Hood — Entrega global\n' +
+        '👑 Royale High — Entrega global\n' +
+        '🎢 Theme Park Tycoon 2 — Entrega global\n' +
+        '🏡 Welcome to Bloxburg — Entrega global\n\n' +
+        'ℹ️ Entrega global = se puede entregar aunque esté desconectado\n' +
+        'ℹ️ Debe estar en el juego = el jugador tiene que estar online'
       )
       .setFooter({ text: FOOTER });
     return message.reply({ embeds: [embed] });
@@ -850,7 +848,7 @@ client.on('interactionCreate', async interaction => {
         }
         if (interaction.customId === 'user_add_multi') {
           const modal = new ModalBuilder().setCustomId('modal_add_multi').setTitle('Varios usuarios');
-          const input = new TextInputBuilder().setCustomId('usernames_input').setLabel('Usuarios').setStyle(TextInputStyle.Paragraph).setPlaceholder('Usuario (monto) Usuario (monto) o trivando (800)').setRequired(true);
+          const input = new TextInputBuilder().setCustomId('usernames_input').setLabel('Usuarios').setStyle(TextInputStyle.Paragraph).setPlaceholder('trivando(800) otro(500) o trivando (800)').setRequired(true);
           modal.addComponents(new ActionRowBuilder().addComponents(input));
           return await interaction.showModal(modal);
         }
@@ -889,7 +887,7 @@ client.on('interactionCreate', async interaction => {
           new ButtonBuilder().setCustomId('user_remove').setLabel('Quitar último').setStyle(ButtonStyle.Danger).setEmoji('🗑️')
         );
         return interaction.update({
-          content: EMOJI_VERI + ' Producto: **' + producto.nombre + '**\n\nAgregá los usuarios en formato: **usuario(robux)**\nEjemplo: Usuario (monto) Usuario (monto)',
+          content: EMOJI_VERI + ' Producto: **' + producto.nombre + '**\n\nAgregá los usuarios en formato: **usuario(robux)**\nEjemplo: trivando(800) otro(500)',
           components: [userRow]
         });
       }
@@ -1006,7 +1004,7 @@ client.on('interactionCreate', async interaction => {
               .setAuthor({ name: HEADER })
               .setThumbnail(avatar)
               .setTitle('✅ ' + d.username)
-              .setDescription('**Display Name:** ' + (d.displayName || d.username) + '\n**Robux:** ' + (d.cant || sesion.cantidades?.[d.username] || 0).toLocaleString())
+              .setDescription('**Display Name:** ' + (d.displayName || d.username))
               .setFooter({ text: FOOTER });
             await interaction.channel.send({ embeds: [embed] });
           } catch (err) {
@@ -1040,28 +1038,26 @@ client.on('interactionCreate', async interaction => {
         .setAuthor({ name: HEADER })
         .setTitle('🎮 Juegos populares para Regalo')
         .setDescription(
-          '**🎮 Top juegos con sistema de Regalo**\n\n' +
-          '1. Ink Game\n' +
-          '2. Blade Ball\n' +
-          '3. Dress to Impress\n' +
-          '4. Blox Fruits\n' +
-          '5. Rivals\n' +
-          '6. Baddies\n' +
-          '7. Da Hood\n' +
-          '8. Roba un Huevo\n' +
-          '9. Steal a Brainrot\n' +
-          '10. 99 Nights in the Forest\n' +
-          '11. Adopt Me\n' +
-          '12. Brookhaven\n' +
-          '13. Tower of Hell\n' +
-          '14. Pet Simulator 99\n' +
-          '15. Pls Donate — Items\n' +
-          '16. Jailbreak\n' +
-          '17. Arsenal\n' +
-          '18. BedWars\n' +
-          '19. Doors\n' +
-          '20. Grow a Garden\n\n' +
-          'Usá el botón del formulario para escribir el juego.'
+          '**🎮 Juegos Compatibles para Ingame / Regalo**\n\n' +
+          '**🌍 Globales y muy populares**\n' +
+          '🍎 Blox Fruits — Entrega global\n' +
+          '🐶 Adopt Me! — Entrega global\n' +
+          '🥚 Pet Simulator 99 — Entrega global\n' +
+          '🏠 Brookhaven — Entrega global\n' +
+          '🗼 Tower of Hell — Entrega global\n\n' +
+          '**🎮 No globales pero populares**\n' +
+          '🔪 Jailbreak — Debe estar en el juego\n' +
+          '🔫 Arsenal — Debe estar en el juego\n' +
+          '🛏️ BedWars — Debe estar en el juego\n' +
+          '🚪 Doors — Debe estar en el juego\n\n' +
+          '**🌍 Globales menos populares**\n' +
+          '💰 Pls Donate — Entrega global\n' +
+          '🏙️ Da Hood — Entrega global\n' +
+          '👑 Royale High — Entrega global\n' +
+          '🎢 Theme Park Tycoon 2 — Entrega global\n' +
+          '🏡 Welcome to Bloxburg — Entrega global\n\n' +
+          'ℹ️ Entrega global = se puede entregar aunque esté desconectado\n' +
+          'ℹ️ Debe estar en el juego = el jugador tiene que estar online'
         )
         .setFooter({ text: FOOTER });
       return interaction.editReply({ embeds: [embed] });
