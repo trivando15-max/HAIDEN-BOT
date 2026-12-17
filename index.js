@@ -704,7 +704,7 @@ _ _   ✦     .     　⁺ 　 .     ✧     .     　⁺ 　 .     ⊹       . 
 
   if (message.channel.id === CLOSED_TICKETS_LOG_CHANNEL && message.author.bot && message.embeds.length) {
     const embed = message.embeds[0];
-    if (embed.title && embed.title.toLowerCase().includes('ticket closed')) {
+    if (false && embed.title && embed.title.toLowerCase().includes('ticket closed')) {
       let userId = null;
       const authorField = embed.fields?.find(f => f.name === 'Ticket Author');
       if (authorField) {
@@ -1254,7 +1254,15 @@ client.on('interactionCreate', async interaction => {
       const referencia = refMatch ? refMatch[1].trim() : interaction.channel.name;
 
       let cliente = interaction.user;
-      if (clienteName) {
+      // Preferir el autor del ticket (quien abrió el canal)
+      if (interaction.channel.topic) {
+        const topicMatch = interaction.channel.topic.match(/<@!?(\d+)>/);
+        if (topicMatch) {
+          const member = interaction.guild.members.cache.get(topicMatch[1]);
+          if (member) cliente = member.user;
+        }
+      }
+      if (clienteName && cliente === interaction.user) {
         const member = interaction.guild.members.cache.find(m => 
           m.user.username.toLowerCase() === clienteName.toLowerCase() || 
           m.displayName.toLowerCase() === clienteName.toLowerCase()
