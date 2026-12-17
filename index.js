@@ -917,11 +917,7 @@ client.on('interactionCreate', async interaction => {
         if (interaction.customId === 'user_add') {
           const modal = new ModalBuilder().setCustomId('modal_add_user').setTitle('Usuario de Roblox');
           const input = new TextInputBuilder().setCustomId('username_input').setLabel('Usuario Roblox').setStyle(TextInputStyle.Short).setPlaceholder('pepeelpollo').setRequired(true);
-          const cantInput = new TextInputBuilder().setCustomId('cantidad_input').setLabel('Cantidad de Robux').setStyle(TextInputStyle.Short).setPlaceholder('1000').setRequired(true);
-          modal.addComponents(
-            new ActionRowBuilder().addComponents(input),
-            new ActionRowBuilder().addComponents(cantInput)
-          );
+          modal.addComponents(new ActionRowBuilder().addComponents(input));
           return await interaction.showModal(modal);
         }
         if (interaction.customId === 'user_add_multi') {
@@ -1028,9 +1024,8 @@ client.on('interactionCreate', async interaction => {
 
       if (interaction.customId === 'modal_add_user') {
         let raw = interaction.fields.getTextInputValue('username_input').trim();
-        let cantStr = interaction.fields.getTextInputValue('cantidad_input') || '';
         let u = raw;
-        let cant = parseInt(cantStr.replace(/[^0-9]/g, '')) || null;
+        let cant = null;
         const m = raw.match(/^([a-zA-Z0-9_]+)\s*\(\s*(\d+)\s*\)$/);
         if (m) { u = m[1]; cant = parseInt(m[2]); }
         const data = await getRobloxUserData(u);
@@ -1048,7 +1043,7 @@ client.on('interactionCreate', async interaction => {
           .setAuthor({ name: HEADER })
           .setThumbnail(avatar)
           .setTitle('✅ Usuario agregado')
-          .setDescription(`**Username:** ${data.username}\n**Display:** ${data.displayName}\n**Robux:** ${cant || 0}\n\n**Lista:** ${sesion.usuarios.join(', ')}`)
+          .setDescription(`**Username:** ${data.username}\n**Display:** ${data.displayName}\n\n**Lista:** ${sesion.usuarios.join(', ')}`)
           .setFooter({ text: FOOTER });
         const row = new ActionRowBuilder().addComponents(
           new ButtonBuilder().setCustomId('continuar_pedido').setLabel('Continuar pedido').setStyle(ButtonStyle.Success).setEmoji('➡️'),
@@ -1263,7 +1258,7 @@ client.on('interactionCreate', async interaction => {
       data.robux += cantidad;
       compradores[cliente.id] = data;
       await saveCompras();
-      await saveCompraLog(cliente.id, compra, cantidad, precioStr, referencia, usdtApprox);
+      await saveCompraLog(cliente.id, producto, cantidad, precio, referencia, usdtApprox);
 
       const rol = getRolActual(data.dinero);
       const next = getNextRole(data.dinero);
@@ -1305,7 +1300,7 @@ client.on('interactionCreate', async interaction => {
       data.robux += cantidad;
       compradores[cliente.id] = data;
       await saveCompras();
-      await saveCompraLog(cliente.id, compra, cantidad, precioStr, referencia, usdtApprox);
+      await saveCompraLog(cliente.id, producto, cantidad, precio, referencia, usdtApprox);
 
       const rol = getRolActual(data.dinero);
       const next = getNextRole(data.dinero);
