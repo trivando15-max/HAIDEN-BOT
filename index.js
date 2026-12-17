@@ -814,9 +814,6 @@ _ _   ✦     .     　⁺ 　 .     ✧     .     　⁺ 　 .     ⊹       . 
 
 client.on('interactionCreate', async interaction => {
   try {
-    if (interaction.isChatInputCommand()) {
-      await interaction.deferReply().catch(() => {});
-    }
     if (interaction.isButton()) {
       const sesion = sesiones.get(interaction.user.id);
 
