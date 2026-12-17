@@ -499,7 +499,7 @@ client.on('messageCreate', async (message) => {
         '5. Rivals\n' +
         '6. Baddies\n' +
         '7. Da Hood\n' +
-        '8. Roba un Huevo\n' +
+        '8. Welcome to Bloxburg\n' +
         '9. Steal a Brainrot\n' +
         '10. 99 Nights in the Forest\n' +
         '11. Adopt Me\n' +
@@ -1038,7 +1038,7 @@ client.on('interactionCreate', async interaction => {
           '5. Rivals\n' +
           '6. Baddies\n' +
           '7. Da Hood\n' +
-          '8. Roba un Huevo\n' +
+          '8. Welcome to Bloxburg\n' +
           '9. Steal a Brainrot\n' +
           '10. 99 Nights in the Forest\n' +
           '11. Adopt Me\n' +
