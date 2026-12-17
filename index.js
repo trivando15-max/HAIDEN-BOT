@@ -381,7 +381,13 @@ function crearBotonesProductos() {
 }
 
 async function finalizarCompra(channel, userId, sesion) {
-  const precio = await calcularPrecio(sesion.pais, sesion.cantidad, sesion.producto);
+  // For Regalo, try to extract Robux amount from the product name if not set
+  if (sesion.producto === 'regalo' && (!sesion.cantidad || sesion.cantidad === 0)) {
+    const match = (sesion.productoNombre || '').match(/\((\d+)\)/);
+    if (match) sesion.cantidad = parseInt(match[1]);
+    else sesion.cantidad = 0;
+  }
+  const precio = await calcularPrecio(sesion.pais, sesion.cantidad || 0, sesion.producto);
   const pais = PAISES[sesion.pais];
   const producto = PRODUCTOS[sesion.producto];
 
@@ -931,8 +937,13 @@ client.on('interactionCreate', async interaction => {
 
       if (interaction.customId === 'continuar_pedido') {
         if (!sesion?.usuarios?.length) return interaction.reply({ content: 'Agregá un usuario primero.', ephemeral: true });
-        await finalizarCompra(interaction.channel, interaction.user.id, sesion);
-        return interaction.reply({ content: '✅ Pedido listo. Revisá el resumen en el canal.', ephemeral: true });
+        try {
+          await finalizarCompra(interaction.channel, interaction.user.id, sesion);
+          return interaction.reply({ content: '✅ Pedido listo. Revisá el resumen en el canal.', ephemeral: true });
+        } catch (err) {
+          console.error('Error en continuar_pedido:', err);
+          return interaction.reply({ content: 'Error al finalizar el pedido. Revisá que el producto tenga un número de Robux (ej: Fruta Dragon (400)).', ephemeral: true });
+        }
       }
 
       if (interaction.customId.startsWith('user_')) {
@@ -1115,7 +1126,12 @@ client.on('interactionCreate', async interaction => {
         const mNum = raw.match(/^([a-zA-Z0-9_]+)\s*\(\s*(\d+)\s*\)$/);
         const mProd = raw.match(/^([a-zA-Z0-9_]+)\s*\(\s*([^)]+)\s*\)$/);
         if (mNum) { u = mNum[1]; cant = parseInt(mNum[2]); }
-        else if (mProd && sesion.producto === 'regalo') { u = mProd[1]; sesion.productoNombre = mProd[2]; }
+        else if (mProd && sesion.producto === 'regalo') { 
+          u = mProd[1]; 
+          sesion.productoNombre = mProd[2]; 
+          const numMatch = mProd[2].match(/\((\d+)\)/);
+          if (numMatch) sesion.cantidad = parseInt(numMatch[1]);
+        }
         const data = await getRobloxUserData(u);
         if (!data) return interaction.reply({ content: '❌ Usuario no encontrado.', ephemeral: true });
         if (!sesion.usuarios) sesion.usuarios = [];
