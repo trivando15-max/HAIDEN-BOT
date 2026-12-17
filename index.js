@@ -432,7 +432,7 @@ async function finalizarCompra(channel, userId, sesion) {
   const resumen = 
     `**📋 RESUMEN DE COMPRA**\n` +
     `Cliente: <@${userId}>\n` +
-    (sesion.usuarios?.length ? `Usuarios Roblox:\n${sesion.usuarios.map(u => `• ${u} (${(sesion.cantidades?.[u] || 0).toLocaleString()})`).join('\n')}\n` : '') +
+    (sesion.usuarios?.length ? `Usuarios Roblox:\n${sesion.usuarios.map(u => `• ${u} ${sesion.producto === 'regalo' ? `(${sesion.productoNombre || ''})` : `(${(sesion.cantidades?.[u] || 0).toLocaleString()})`}`).join('\n')}\n` : '') +
     `Producto: ${producto.nombre}\n` +
     `Cantidad: ${sesion.cantidad.toLocaleString()} ${sesion.producto === 'pavos' ? 'Pavos' : 'Robux'}\n` +
     (sesion.juego ? `Juego: ${sesion.juego}\n` : '') +
@@ -810,7 +810,7 @@ _ _   ✦     .     　⁺ 　 .     ✧     .     　⁺ 　 .     ⊹       . 
       sesion.paso = 'juego';
       await message.reply(`${EMOJI_VERI} Cantidad guardada.\n\nAhora escribí el nombre del juego:\n\`!juego (Nombre del juego)\``);
     } else {
-      sesion.paso = 'usuario';
+      sesion.paso = prod === 'regalo' ? 'juego' : 'usuario';
       await message.reply(`${EMOJI_VERI} Cantidad guardada.\n\nAhora escribí tu usuario de Roblox:\n\`!usuario (TuUsuario)\``);
     }
   }
@@ -819,7 +819,7 @@ _ _   ✦     .     　⁺ 　 .     ✧     .     　⁺ 　 .     ⊹       . 
     const juego = args.join(' ');
     if (!juego) return message.reply(`${EMOJI_RED} Escribí el nombre del juego.\nEjemplo: \`!juego (Nombre del juego)\``);
     sesion.juego = juego;
-    sesion.paso = 'usuario';
+    sesion.paso = prod === 'regalo' ? 'juego' : 'usuario';
     await message.reply(`${EMOJI_VERI} Juego guardado.\n\nAhora escribí tu usuario de Roblox:\n\`!usuario (TuUsuario)\``);
   }
 
@@ -1004,14 +1004,23 @@ client.on('interactionCreate', async interaction => {
           await interaction.channel.send({ embeds: [juegosEmbed] });
         }
 
-        sesion.paso = 'usuario';
+        sesion.paso = prod === 'regalo' ? 'juego' : 'usuario';
         const userRow = new ActionRowBuilder().addComponents(
           new ButtonBuilder().setCustomId('user_add').setLabel('Agregar usuario').setStyle(ButtonStyle.Success).setEmoji('👤'),
           new ButtonBuilder().setCustomId('user_add_multi').setLabel('Agregar varios').setStyle(ButtonStyle.Primary).setEmoji('👥'),
           new ButtonBuilder().setCustomId('user_remove').setLabel('Quitar último').setStyle(ButtonStyle.Danger).setEmoji('🗑️')
         );
+        if (prod === 'regalo') {
+          const row = new ActionRowBuilder().addComponents(
+            new ButtonBuilder().setCustomId('open_juego_modal').setLabel('Escribir nombre del juego').setStyle(ButtonStyle.Primary).setEmoji('🎮')
+          );
+          return interaction.update({
+            content: EMOJI_VERI + ' Producto: **' + producto.nombre + '**\n\nPrimero escribí el **nombre del juego**:',
+            components: [row]
+          });
+        }
         return interaction.update({
-          content: EMOJI_VERI + ' Producto: **' + producto.nombre + '**\n\nAgregá los usuarios en formato: **usuario(robux)**\nEjemplo: usuario (cantidad) / usuario (cantidad)',
+          content: EMOJI_VERI + ' Producto: **' + producto.nombre + '**\n\nAgregá los usuarios en formato: **usuario(robux)**\nEjemplo: usuario (cantidad)',
           components: [userRow]
         });
       }
@@ -1027,15 +1036,13 @@ client.on('interactionCreate', async interaction => {
         const juego = interaction.fields.getTextInputValue('juego_input').trim();
         if (!juego) return interaction.reply({ content: 'Escribí el nombre del juego.', ephemeral: true });
         sesion.juego = juego;
-        sesion.paso = 'usuario';
-        const userRow = new ActionRowBuilder().addComponents(
-          new ButtonBuilder().setCustomId('user_add').setLabel('Agregar usuario').setStyle(ButtonStyle.Success).setEmoji('👤'),
-          new ButtonBuilder().setCustomId('user_add_multi').setLabel('Agregar varios').setStyle(ButtonStyle.Primary).setEmoji('👥'),
-          new ButtonBuilder().setCustomId('user_remove').setLabel('Quitar último').setStyle(ButtonStyle.Danger).setEmoji('🗑️')
+        sesion.paso = 'gamepass';
+        const row = new ActionRowBuilder().addComponents(
+          new ButtonBuilder().setCustomId('open_gamepass_modal').setLabel('Escribir Gamepass / Producto').setStyle(ButtonStyle.Primary).setEmoji('💎')
         );
         return interaction.reply({
-          content: `✅ Juego: **${juego}**\n\nAhora agregá el usuario de Roblox:`,
-          components: [userRow],
+          content: `✅ Juego: **${juego}**\n\nAhora escribí el **nombre del Gamepass / Producto** y su precio (ej: VIP Pass - 400 Robux):`,
+          components: [row],
           ephemeral: true
         });
       }
@@ -1059,7 +1066,7 @@ client.on('interactionCreate', async interaction => {
             ephemeral: true
           });
         }
-        sesion.paso = 'usuario';
+        sesion.paso = prod === 'regalo' ? 'juego' : 'usuario';
         const userRow = new ActionRowBuilder().addComponents(
           new ButtonBuilder().setCustomId('user_add').setLabel('Agregar usuario').setStyle(ButtonStyle.Success).setEmoji('👤'),
           new ButtonBuilder().setCustomId('user_add_multi').setLabel('Agregar varios').setStyle(ButtonStyle.Primary).setEmoji('👥'),
@@ -1072,12 +1079,43 @@ client.on('interactionCreate', async interaction => {
         });
       }
 
+      
+      if (interaction.customId === 'open_gamepass_modal') {
+        const modal = new ModalBuilder().setCustomId('modal_gamepass').setTitle('Gamepass / Producto');
+        const input = new TextInputBuilder()
+          .setCustomId('gamepass_input')
+          .setLabel('Nombre y precio (ej: VIP Pass - 400)')
+          .setStyle(TextInputStyle.Short)
+          .setRequired(true);
+        modal.addComponents(new ActionRowBuilder().addComponents(input));
+        return interaction.showModal(modal);
+      }
+
+      if (interaction.customId === 'modal_gamepass') {
+        const gamepass = interaction.fields.getTextInputValue('gamepass_input').trim();
+        if (!gamepass) return interaction.reply({ content: 'Escribí el nombre del producto.', ephemeral: true });
+        sesion.productoNombre = gamepass;
+        sesion.paso = 'usuario';
+        const userRow = new ActionRowBuilder().addComponents(
+          new ButtonBuilder().setCustomId('user_add').setLabel('Agregar usuario').setStyle(ButtonStyle.Success).setEmoji('👤'),
+          new ButtonBuilder().setCustomId('user_add_multi').setLabel('Agregar varios').setStyle(ButtonStyle.Primary).setEmoji('👥'),
+          new ButtonBuilder().setCustomId('user_remove').setLabel('Quitar último').setStyle(ButtonStyle.Danger).setEmoji('🗑️')
+        );
+        return interaction.reply({
+          content: `✅ Producto: **${gamepass}**\n\nAhora agregá los usuarios en formato: **usuario (nombre del producto)**\nEjemplo: pepeelpollo (Fast Boats)`,
+          components: [userRow],
+          ephemeral: true
+        });
+      }
+
       if (interaction.customId === 'modal_add_user') {
         let raw = interaction.fields.getTextInputValue('username_input').trim();
         let u = raw;
         let cant = null;
-        const m = raw.match(/^([a-zA-Z0-9_]+)\s*\(\s*(\d+)\s*\)$/);
-        if (m) { u = m[1]; cant = parseInt(m[2]); }
+        const mNum = raw.match(/^([a-zA-Z0-9_]+)\s*\(\s*(\d+)\s*\)$/);
+        const mProd = raw.match(/^([a-zA-Z0-9_]+)\s*\(\s*([^)]+)\s*\)$/);
+        if (mNum) { u = mNum[1]; cant = parseInt(mNum[2]); }
+        else if (mProd && sesion.producto === 'regalo') { u = mProd[1]; sesion.productoNombre = mProd[2]; }
         const data = await getRobloxUserData(u);
         if (!data) return interaction.reply({ content: '❌ Usuario no encontrado.', ephemeral: true });
         if (!sesion.usuarios) sesion.usuarios = [];
@@ -1093,7 +1131,7 @@ client.on('interactionCreate', async interaction => {
           .setAuthor({ name: HEADER })
           .setThumbnail(avatar)
           .setTitle('✅ Usuario agregado')
-          .setDescription(`**Username:** ${data.username}\n**Display:** ${data.displayName}\n\n**Lista:** ${sesion.usuarios.join(', ')}`)
+          .setDescription(`**Username:** ${data.username}\n**Display:** ${data.displayName}\n\n**Lista:**\n${sesion.usuarios.map(u => `• ${u}${sesion.producto === 'regalo' ? ` (${sesion.productoNombre || ''})` : ` (${(sesion.cantidades?.[u] || 0).toLocaleString()})`}`).join('\n')}`)
           .setFooter({ text: FOOTER });
         const row = new ActionRowBuilder().addComponents(
           new ButtonBuilder().setCustomId('continuar_pedido').setLabel('Continuar pedido').setStyle(ButtonStyle.Success).setEmoji('➡️'),
