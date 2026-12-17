@@ -449,8 +449,13 @@ client.once('ready', async () => {
 
   const commands = [
     new SlashCommandBuilder().setName('verificar').setDescription('Verifica días en grupos').addStringOption(o => o.setName('usuario').setDescription('Username de Roblox').setRequired(true)),
+
     new SlashCommandBuilder()
-      .setName('vouch')
+      .setName('vouchauto')
+      .setDescription('Crea vouch automático desde el resumen del ticket')
+      .setDefaultMemberPermissions(PermissionFlagsBits.ManageMessages),
+    new SlashCommandBuilder()
+      .setName('vouchmanual')
       .setDescription('Publica un vouch manual')
       .setDefaultMemberPermissions(PermissionFlagsBits.ManageMessages)
       .addUserOption(o => o.setName('discord').setDescription('Usuario de Discord del cliente').setRequired(true))
@@ -1199,7 +1204,72 @@ client.on('interactionCreate', async interaction => {
       return interaction.editReply({ embeds: [embed] });
     }
 
-    if (interaction.commandName === 'vouch') {
+
+    if (interaction.commandName === 'vouchauto') {
+      const messages = await interaction.channel.messages.fetch({ limit: 50 });
+      const resumen = messages.find(m => 
+        (m.content && m.content.includes('RESUMEN DE COMPRA')) || 
+        m.embeds.some(e => e.description && e.description.includes('RESUMEN DE COMPRA'))
+      );
+      if (!resumen) return interaction.editReply('No encontré un mensaje con RESUMEN DE COMPRA en este ticket.');
+
+      const text = resumen.content || (resumen.embeds[0] && resumen.embeds[0].description) || '';
+      const clienteMatch = text.match(/Cliente:\s*@?(\S+)/i);
+      const productoMatch = text.match(/Producto:\s*(.+)/i);
+      const cantidadMatch = text.match(/Cantidad:\s*([\d,]+)/i);
+      const precioMatch = text.match(/Precio:\s*(.+)/i);
+      const refMatch = text.match(/Referencia:\s*(.+)/i);
+
+      const clienteName = clienteMatch ? clienteMatch[1] : null;
+      const producto = productoMatch ? productoMatch[1].trim() : 'Robux';
+      const cantidad = cantidadMatch ? parseInt(cantidadMatch[1].replace(/,/g,'')) : 0;
+      const precio = precioMatch ? precioMatch[1].trim() : '0';
+      const referencia = refMatch ? refMatch[1].trim() : interaction.channel.name;
+
+      let cliente = interaction.user;
+      if (clienteName) {
+        const member = interaction.guild.members.cache.find(m => 
+          m.user.username.toLowerCase() === clienteName.toLowerCase() || 
+          m.displayName.toLowerCase() === clienteName.toLowerCase()
+        );
+        if (member) cliente = member.user;
+      }
+
+      const precioNum = parseFloat(precio.replace(/[^0-9.]/g, '')) || 0;
+      const usdtApprox = precioNum > 100 ? precioNum / 20 : precioNum;
+
+      const data = compradores[cliente.id] || { robux: 0, dinero: 0, compras: 0 };
+      data.dinero += usdtApprox;
+      data.compras += 1;
+      data.robux += cantidad;
+      compradores[cliente.id] = data;
+      await saveCompras();
+
+      const rol = getRolActual(data.dinero);
+      const next = getNextRole(data.dinero);
+      const barra = next ? createProgressBar(data.dinero, next.min) : '▰'.repeat(10);
+
+      const embed = new EmbedBuilder()
+        .setColor(0x00ff88)
+        .setAuthor({ name: HEADER })
+        .setDescription(
+          '# ¡Nueva compra registrada!\n' +
+          cliente.toString() + ' ha realizado una compra en Haiden Store.\n\n' +
+          '**Cliente**\n' + cliente.toString() + '\n\n' +
+          '**Referencia**\n`' + referencia + '`\n\n' +
+          '**Compra**\n' + producto + '\n\n' +
+          '**Cantidad**\n' + cantidad.toLocaleString() + ' Robux\n\n' +
+          '**Precio**\n' + precio + '\n\n' +
+          '**Rango**\n' + rol.nombre + '\n\n' +
+          '**Progreso**\n' + barra + (next ? '\nFaltan ' + next.needed.toFixed(2) + ' USDT' : '')
+        )
+        .setFooter({ text: FOOTER });
+
+      const vouchChannel = client.channels.cache.get(VOUCH_CHANNEL_ID);
+      if (vouchChannel) await vouchChannel.send({ embeds: [embed] });
+      return interaction.editReply({ content: 'Vouch automático publicado.', ephemeral: true });
+    }
+    if (interaction.commandName === 'vouchmanual') {
       const cliente = interaction.options.getUser('discord');
       const compra = interaction.options.getString('compra');
       const precioStr = interaction.options.getString('precio');
