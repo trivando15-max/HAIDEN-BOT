@@ -848,7 +848,7 @@ client.on('interactionCreate', async interaction => {
         }
         if (interaction.customId === 'user_add_multi') {
           const modal = new ModalBuilder().setCustomId('modal_add_multi').setTitle('Varios usuarios');
-          const input = new TextInputBuilder().setCustomId('usernames_input').setLabel('Usuarios').setStyle(TextInputStyle.Paragraph).setPlaceholder('trivando(800) otro(500) o trivando (800)').setRequired(true);
+          const input = new TextInputBuilder().setCustomId('usernames_input').setLabel('Usuarios').setStyle(TextInputStyle.Paragraph).setPlaceholder('usuario (cantidad) / usuario (cantidad) o trivando (800)').setRequired(true);
           modal.addComponents(new ActionRowBuilder().addComponents(input));
           return await interaction.showModal(modal);
         }
@@ -887,7 +887,7 @@ client.on('interactionCreate', async interaction => {
           new ButtonBuilder().setCustomId('user_remove').setLabel('Quitar último').setStyle(ButtonStyle.Danger).setEmoji('🗑️')
         );
         return interaction.update({
-          content: EMOJI_VERI + ' Producto: **' + producto.nombre + '**\n\nAgregá los usuarios en formato: **usuario(robux)**\nEjemplo: trivando(800) otro(500)',
+          content: EMOJI_VERI + ' Producto: **' + producto.nombre + '**\n\nAgregá los usuarios en formato: **usuario(robux)**\nEjemplo: usuario (cantidad) / usuario (cantidad)',
           components: [userRow]
         });
       }
@@ -949,11 +949,20 @@ client.on('interactionCreate', async interaction => {
       }
 
       if (interaction.customId === 'modal_add_user') {
-        const u = interaction.fields.getTextInputValue('username_input').trim();
+        let raw = interaction.fields.getTextInputValue('username_input').trim();
+        let u = raw;
+        let cant = null;
+        const m = raw.match(/^([a-zA-Z0-9_]+)\s*\(\s*(\d+)\s*\)$/);
+        if (m) { u = m[1]; cant = parseInt(m[2]); }
         const data = await getRobloxUserData(u);
         if (!data) return interaction.reply({ content: '❌ Usuario no encontrado.', ephemeral: true });
         if (!sesion.usuarios) sesion.usuarios = [];
         if (!sesion.usuarios.includes(data.username)) sesion.usuarios.push(data.username);
+        if (cant) {
+          if (!sesion.cantidades) sesion.cantidades = {};
+          sesion.cantidades[data.username] = cant;
+          sesion.cantidad = (sesion.cantidad || 0) + cant;
+        }
         const avatar = await getRobloxAvatar(data.id);
         const embed = new EmbedBuilder()
           .setColor(0x00ff88)
