@@ -382,10 +382,12 @@ function crearBotonesProductos() {
 
 async function finalizarCompra(channel, userId, sesion) {
   // For Regalo, try to extract Robux amount from the product name if not set
-  if (sesion.producto === 'regalo' && (!sesion.cantidad || sesion.cantidad === 0)) {
-    const match = (sesion.productoNombre || '').match(/\((\d+)\)/);
-    if (match) sesion.cantidad = parseInt(match[1]);
-    else sesion.cantidad = 0;
+  if (sesion.producto === 'regalo') {
+    if (!sesion.cantidad || sesion.cantidad === 0) {
+      const match = (sesion.productoNombre || '').match(/\((\d+)\)/);
+      if (match) sesion.cantidad = parseInt(match[1]);
+    }
+    if (!sesion.cantidad) sesion.cantidad = 0;
   }
   const precio = await calcularPrecio(sesion.pais, sesion.cantidad || 0, sesion.producto);
   const pais = PAISES[sesion.pais];
@@ -1106,6 +1108,8 @@ client.on('interactionCreate', async interaction => {
         const gamepass = interaction.fields.getTextInputValue('gamepass_input').trim();
         if (!gamepass) return interaction.reply({ content: 'Escribí el nombre del producto.', ephemeral: true });
         sesion.productoNombre = gamepass;
+        const numMatch = gamepass.match(/\((\d+)\)/);
+        if (numMatch) sesion.cantidad = parseInt(numMatch[1]);
         sesion.paso = 'usuario';
         const userRow = new ActionRowBuilder().addComponents(
           new ButtonBuilder().setCustomId('user_add').setLabel('Agregar usuario').setStyle(ButtonStyle.Success).setEmoji('👤'),
