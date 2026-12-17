@@ -544,7 +544,7 @@ client.on('messageCreate', async (message) => {
       .setAuthor({ name: HEADER })
       .setTitle('🎮 Juegos populares para Regalo')
       .setDescription(
-        
+        '**🎮 Juegos populares para Regalo**\n\n' +
         'Ink Game — Mismo servidor\n' +
         'Blade Ball — Mismo servidor\n' +
         'Dress to Impress — Mismo servidor\n' +
@@ -904,6 +904,17 @@ client.on('interactionCreate', async interaction => {
         return await interaction.showModal(modal);
       }
 
+      if (interaction.customId === 'open_gamepass_modal') {
+        const modal = new ModalBuilder().setCustomId('modal_gamepass').setTitle('Gamepass / Producto');
+        const input = new TextInputBuilder()
+          .setCustomId('gamepass_input')
+          .setLabel('Nombre y precio (ej: VIP Pass - 400)')
+          .setStyle(TextInputStyle.Short)
+          .setRequired(true);
+        modal.addComponents(new ActionRowBuilder().addComponents(input));
+        return await interaction.showModal(modal);
+      }
+
       if (interaction.customId === 'open_cantidad_modal') {
         const modal = new ModalBuilder()
           .setCustomId('modal_cantidad')
@@ -975,7 +986,7 @@ client.on('interactionCreate', async interaction => {
             .setAuthor({ name: HEADER })
             .setTitle('🎮 Juegos populares para Regalo')
             .setDescription(
-              
+              '**🎮 Juegos populares para Regalo**\n\n' +
               '🍎 Ink Game — Mismo servidor\n' +
               '⚔️ Blade Ball — Mismo servidor\n' +
               '👗 Dress to Impress — Mismo servidor\n' +
@@ -1080,17 +1091,6 @@ client.on('interactionCreate', async interaction => {
       }
 
       
-      if (interaction.customId === 'open_gamepass_modal') {
-        const modal = new ModalBuilder().setCustomId('modal_gamepass').setTitle('Gamepass / Producto');
-        const input = new TextInputBuilder()
-          .setCustomId('gamepass_input')
-          .setLabel('Nombre y precio (ej: VIP Pass - 400)')
-          .setStyle(TextInputStyle.Short)
-          .setRequired(true);
-        modal.addComponents(new ActionRowBuilder().addComponents(input));
-        return interaction.showModal(modal);
-      }
-
       if (interaction.customId === 'modal_gamepass') {
         const gamepass = interaction.fields.getTextInputValue('gamepass_input').trim();
         if (!gamepass) return interaction.reply({ content: 'Escribí el nombre del producto.', ephemeral: true });
@@ -1209,7 +1209,7 @@ client.on('interactionCreate', async interaction => {
         .setAuthor({ name: HEADER })
         .setTitle('🎮 Juegos populares para Regalo')
         .setDescription(
-          
+          '**🎮 Juegos populares para Regalo**\n\n' +
           '🍎 Ink Game — Mismo servidor\n' +
           '⚔️ Blade Ball — Mismo servidor\n' +
           '👗 Dress to Impress — Mismo servidor\n' +
