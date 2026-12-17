@@ -1198,6 +1198,49 @@ client.on('interactionCreate', async interaction => {
         .setFooter({ text: FOOTER });
       return interaction.editReply({ embeds: [embed] });
     }
+
+    if (interaction.commandName === 'vouch') {
+      const cliente = interaction.options.getUser('discord');
+      const compra = interaction.options.getString('compra');
+      const precioStr = interaction.options.getString('precio');
+      const referencia = interaction.options.getString('referencia') || interaction.channel.name;
+
+      // Extraer número del precio (USDT aproximado)
+      const precioNum = parseFloat(precioStr.replace(/[^0-9.]/g, '')) || 0;
+      const usdtApprox = precioNum > 100 ? precioNum / 20 : precioNum; // rough
+
+      const data = compradores[cliente.id] || { robux: 0, dinero: 0, compras: 0 };
+      data.dinero += usdtApprox;
+      data.compras += 1;
+      // robux estimado si es via grupo
+      const robuxMatch = compra.match(/(\d[\d,]*)/);
+      if (robuxMatch) data.robux += parseInt(robuxMatch[1].replace(/,/g, '')) || 0;
+      compradores[cliente.id] = data;
+      await saveCompras();
+
+      const rol = getRolActual(data.dinero);
+      const next = getNextRole(data.dinero);
+      const barra = next ? createProgressBar(data.dinero, next.min) : '▰'.repeat(10);
+
+      const embed = new EmbedBuilder()
+        .setColor(0x00ff88)
+        .setAuthor({ name: HEADER })
+        .setDescription(
+          '# ¡Nueva compra registrada!\n' +
+          cliente.toString() + ' ha realizado una compra en Haiden Store.\n\n' +
+          '**Cliente**\n' + cliente.toString() + '\n\n' +
+          '**Referencia**\n`' + referencia + '`\n\n' +
+          '**Compra**\n' + compra + '\n\n' +
+          '**Precio**\n' + precioStr + '\n\n' +
+          '**Rango**\n' + rol.nombre + '\n\n' +
+          '**Progreso**\n' + barra + (next ? '\nFaltan ' + next.needed.toFixed(2) + ' USDT' : '')
+        )
+        .setFooter({ text: FOOTER });
+
+      const vouchChannel = client.channels.cache.get(VOUCH_CHANNEL_ID);
+      if (vouchChannel) await vouchChannel.send({ embeds: [embed] });
+      return interaction.editReply({ content: 'Vouch publicado.', ephemeral: true });
+    }
     return interaction.editReply('Comando disponible. Usá !pagocon, !juegos, etc.');
 
   } catch (e) {
