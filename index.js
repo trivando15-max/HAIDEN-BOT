@@ -821,13 +821,13 @@ client.on('interactionCreate', async interaction => {
         if (!sesion) return interaction.reply({ content: 'Usá !pagocon primero.', ephemeral: true });
 
         if (interaction.customId === 'user_add') {
-          const modal = new ModalBuilder().setCustomId('modal_add_user').setTitle('Agregar usuario');
+          const modal = new ModalBuilder().setCustomId('modal_add_user').setTitle('Usuario de Roblox');
           const input = new TextInputBuilder().setCustomId('username_input').setLabel('Usuario Roblox').setStyle(TextInputStyle.Short).setPlaceholder('pepeelpollo').setRequired(true);
           modal.addComponents(new ActionRowBuilder().addComponents(input));
           return await interaction.showModal(modal);
         }
         if (interaction.customId === 'user_add_multi') {
-          const modal = new ModalBuilder().setCustomId('modal_add_multi').setTitle('Agregar varios');
+          const modal = new ModalBuilder().setCustomId('modal_add_multi').setTitle('Varios usuarios');
           const input = new TextInputBuilder().setCustomId('usernames_input').setLabel('Usuarios').setStyle(TextInputStyle.Paragraph).setPlaceholder('user1 user2').setRequired(true);
           modal.addComponents(new ActionRowBuilder().addComponents(input));
           return await interaction.showModal(modal);
@@ -889,7 +889,16 @@ client.on('interactionCreate', async interaction => {
           return interaction.reply({ content: 'Cantidad: ' + cant + '\nUsá !juego (Nombre)', ephemeral: true });
         }
         sesion.paso = 'usuario';
-        return interaction.reply({ content: 'Cantidad: ' + cant + '\nUsá !usuario (TuUsuario)', ephemeral: true });
+        const userRow = new ActionRowBuilder().addComponents(
+          new ButtonBuilder().setCustomId('user_add').setLabel('Agregar usuario').setStyle(ButtonStyle.Success).setEmoji('👤'),
+          new ButtonBuilder().setCustomId('user_add_multi').setLabel('Agregar varios').setStyle(ButtonStyle.Primary).setEmoji('👥'),
+          new ButtonBuilder().setCustomId('user_remove').setLabel('Quitar último').setStyle(ButtonStyle.Danger).setEmoji('🗑️')
+        );
+        return interaction.reply({
+          content: `✅ Cantidad: **${cant}**\n\nAhora agregá tu usuario de Roblox:`,
+          components: [userRow],
+          ephemeral: true
+        });
       }
 
       if (interaction.customId === 'modal_add_user') {
