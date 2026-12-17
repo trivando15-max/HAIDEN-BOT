@@ -693,7 +693,7 @@ _ _   ✦     .     　⁺ 　 .     ✧     .     　⁺ 　 .     ⊹       . 
 
   if (message.channel.id === CLOSED_TICKETS_LOG_CHANNEL && message.author.bot && message.embeds.length) {
     const embed = message.embeds[0];
-    if (false && embed.title && embed.title.toLowerCase().includes('ticket closed')) {
+    if (embed.title && embed.title.toLowerCase().includes('ticket closed')) {
       let userId = null;
       const authorField = embed.fields?.find(f => f.name === 'Ticket Author');
       if (authorField) {
