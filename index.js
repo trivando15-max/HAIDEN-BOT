@@ -484,7 +484,7 @@ client.on('messageCreate', async (message) => {
     return;
   }
 
-  if (message.content === '!juegos') {
+  if (message.content === '!juegos' || message.content === '/juegos') {
     const embed = new EmbedBuilder()
       .setColor(0x5865F2)
       .setAuthor({ name: HEADER })
@@ -641,7 +641,7 @@ _ _   ✦     .     　⁺ 　 .     ✧     .     　⁺ 　 .     ⊹       . 
 
   if (message.channel.id === CLOSED_TICKETS_LOG_CHANNEL && message.author.bot && message.embeds.length) {
     const embed = message.embeds[0];
-    if (embed.title && embed.title.toLowerCase().includes('ticket closed')) {
+    if (false && embed.title && embed.title.toLowerCase().includes('ticket closed')) {
       let userId = null;
       const authorField = embed.fields?.find(f => f.name === 'Ticket Author');
       if (authorField) {
@@ -803,6 +803,21 @@ client.on('interactionCreate', async interaction => {
     if (interaction.isButton()) {
       const sesion = sesiones.get(interaction.user.id);
 
+      
+      if (interaction.customId === 'open_juego_modal') {
+        const modal = new ModalBuilder()
+          .setCustomId('modal_juego')
+          .setTitle('Nombre del juego');
+        const input = new TextInputBuilder()
+          .setCustomId('juego_input')
+          .setLabel('Juego de Roblox')
+          .setStyle(TextInputStyle.Short)
+          .setPlaceholder('Ej: Ink Game, Blox Fruits...')
+          .setRequired(true);
+        modal.addComponents(new ActionRowBuilder().addComponents(input));
+        return await interaction.showModal(modal);
+      }
+
       if (interaction.customId === 'open_cantidad_modal') {
         const modal = new ModalBuilder()
           .setCustomId('modal_cantidad')
@@ -882,6 +897,24 @@ client.on('interactionCreate', async interaction => {
       const sesion = sesiones.get(interaction.user.id);
       if (!sesion) return interaction.reply({ content: 'Sesión no encontrada.', ephemeral: true });
 
+      
+      if (interaction.customId === 'modal_juego') {
+        const juego = interaction.fields.getTextInputValue('juego_input').trim();
+        if (!juego) return interaction.reply({ content: 'Escribí el nombre del juego.', ephemeral: true });
+        sesion.juego = juego;
+        sesion.paso = 'usuario';
+        const userRow = new ActionRowBuilder().addComponents(
+          new ButtonBuilder().setCustomId('user_add').setLabel('Agregar usuario').setStyle(ButtonStyle.Success).setEmoji('👤'),
+          new ButtonBuilder().setCustomId('user_add_multi').setLabel('Agregar varios').setStyle(ButtonStyle.Primary).setEmoji('👥'),
+          new ButtonBuilder().setCustomId('user_remove').setLabel('Quitar último').setStyle(ButtonStyle.Danger).setEmoji('🗑️')
+        );
+        return interaction.reply({
+          content: `✅ Juego: **${juego}**\n\nAhora agregá el usuario de Roblox:`,
+          components: [userRow],
+          ephemeral: true
+        });
+      }
+
       if (interaction.customId === 'modal_cantidad') {
         const cant = parseInt(interaction.fields.getTextInputValue('cantidad_input'));
         if (!cant || cant < 1) return interaction.reply({ content: 'Cantidad inválida.', ephemeral: true });
@@ -892,7 +925,14 @@ client.on('interactionCreate', async interaction => {
         }
         if (sesion.producto === 'regalo') {
           sesion.paso = 'juego';
-          return interaction.reply({ content: 'Cantidad: ' + cant + '\nUsá !juego (Nombre)', ephemeral: true });
+          const row = new ActionRowBuilder().addComponents(
+            new ButtonBuilder().setCustomId('open_juego_modal').setLabel('Escribir nombre del juego').setStyle(ButtonStyle.Primary).setEmoji('🎮')
+          );
+          return interaction.reply({
+            content: `✅ Cantidad: **${cant}**\n\nTocá el botón para escribir el juego:`,
+            components: [row],
+            ephemeral: true
+          });
         }
         sesion.paso = 'usuario';
         const userRow = new ActionRowBuilder().addComponents(
