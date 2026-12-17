@@ -1260,6 +1260,7 @@ client.on('interactionCreate', async interaction => {
       data.robux += cantidad;
       compradores[cliente.id] = data;
       await saveCompras();
+      await asignarRolComprador(interaction.guild, cliente.id, data.dinero);
       await saveCompraLog(cliente.id, producto, cantidad, precio, referencia, usdtApprox);
 
       const rol = getRolActual(data.dinero);
@@ -1302,6 +1303,7 @@ client.on('interactionCreate', async interaction => {
       data.robux += cantidad;
       compradores[cliente.id] = data;
       await saveCompras();
+      await asignarRolComprador(interaction.guild, cliente.id, data.dinero);
       await saveCompraLog(cliente.id, producto, cantidad, precio, referencia, usdtApprox);
 
       const rol = getRolActual(data.dinero);
