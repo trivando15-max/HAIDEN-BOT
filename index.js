@@ -453,11 +453,11 @@ client.once('ready', async () => {
     new SlashCommandBuilder()
       .setName('vouchauto')
       .setDescription('Crea vouch automático desde el resumen del ticket')
-      .setDefaultMemberPermissions(PermissionFlagsBits.ManageMessages),
+      .setDefaultMemberPermissions(PermissionFlagsBits.Administrator),
     new SlashCommandBuilder()
       .setName('vouchmanual')
       .setDescription('Publica un vouch manual')
-      .setDefaultMemberPermissions(PermissionFlagsBits.ManageMessages)
+      .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
       .addUserOption(o => o.setName('discord').setDescription('Usuario de Discord del cliente').setRequired(true))
       .addStringOption(o => o.setName('compra').setDescription('Producto comprado').setRequired(true))
       .addStringOption(o => o.setName('precio').setDescription('Precio pagado').setRequired(true))
