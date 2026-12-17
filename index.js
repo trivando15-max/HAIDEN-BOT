@@ -544,26 +544,37 @@ client.on('messageCreate', async (message) => {
       .setAuthor({ name: HEADER })
       .setTitle('🎮 Juegos populares para Regalo')
       .setDescription(
-        '**🎮 Juegos Compatibles para Ingame / Regalo**\n\n' +
-        '**🌍 Globales y muy populares**\n' +
-        '🍎 Blox Fruits — Entrega global\n' +
-        '🐶 Adopt Me! — Entrega global\n' +
-        '🥚 Pet Simulator 99 — Entrega global\n' +
-        '🏠 Brookhaven — Entrega global\n' +
-        '🗼 Tower of Hell — Entrega global\n\n' +
-        '**🎮 No globales pero populares**\n' +
-        '🔪 Jailbreak — Debe estar en el juego\n' +
-        '🔫 Arsenal — Debe estar en el juego\n' +
-        '🛏️ BedWars — Debe estar en el juego\n' +
-        '🚪 Doors — Debe estar en el juego\n\n' +
-        '**🌍 Globales menos populares**\n' +
-        '💰 Pls Donate — Entrega global\n' +
-        '🏙️ Da Hood — Entrega global\n' +
-        '👑 Royale High — Entrega global\n' +
-        '🎢 Theme Park Tycoon 2 — Entrega global\n' +
-        '🏡 Welcome to Bloxburg — Entrega global\n\n' +
-        'ℹ️ Entrega global = se puede entregar aunque esté desconectado\n' +
-        'ℹ️ Debe estar en el juego = el jugador tiene que estar online'
+        '**🎮 Juegos populares para Regalo**\n\n' +
+        'Ink Game\n' +
+        'Blade Ball\n' +
+        'Dress to Impress\n' +
+        'Blox Fruits\n' +
+        'Rivals\n' +
+        'Baddies\n' +
+        'Da Hood\n' +
+        'Roba un Huevo\n' +
+        'Steal a Brainrot\n' +
+        '99 Nights in the Forest\n' +
+        'Adopt Me!\n' +
+        'Pet Simulator 99\n' +
+        'Brookhaven\n' +
+        'Tower of Hell\n' +
+        'Jailbreak\n' +
+        'Arsenal\n' +
+        'BedWars\n' +
+        'Doors\n' +
+        'Pls Donate\n' +
+        'Royale High\n' +
+        'Theme Park Tycoon 2\n' +
+        'Welcome to Bloxburg\n' +
+        'Murder Mystery 2\n' +
+        'Piggy\n' +
+        'Bee Swarm Simulator\n' +
+        'King Legacy\n' +
+        'Anime Adventures\n' +
+        'All Star Tower Defense\n' +
+        'Strongest Battlegrounds\n' +
+        'Grow a Garden'
       )
       .setFooter({ text: FOOTER });
     return message.reply({ embeds: [embed] });
