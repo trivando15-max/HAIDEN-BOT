@@ -933,15 +933,43 @@ client.on('interactionCreate', async interaction => {
         const text = interaction.fields.getTextInputValue('usernames_input');
         const names = text.split(/[\s,]+/).filter(Boolean);
         if (!sesion.usuarios) sesion.usuarios = [];
-        const added = [];
+        const addedData = [];
         for (const n of names) {
           const d = await getRobloxUserData(n);
           if (d && !sesion.usuarios.includes(d.username)) {
             sesion.usuarios.push(d.username);
-            added.push(d.username);
+            addedData.push(d);
           }
         }
-        return interaction.reply({ content: 'Agregados: ' + (added.join(', ') || 'ninguno'), ephemeral: true });
+
+        if (addedData.length === 0) {
+          return interaction.reply({ content: 'No se pudo agregar ningún usuario válido.', ephemeral: true });
+        }
+
+        // Enviar un embed por cada usuario agregado
+        for (const d of addedData) {
+          const avatar = await getRobloxAvatar(d.id);
+          const embed = new EmbedBuilder()
+            .setColor(0x00ff88)
+            .setAuthor({ name: HEADER })
+            .setThumbnail(avatar)
+            .setTitle('✅ Usuario agregado')
+            .setDescription(`**Username:** ${d.username}\n**Display Name:** ${d.displayName}`)
+            .setFooter({ text: FOOTER });
+          await interaction.channel.send({ embeds: [embed] }).catch(() => {});
+        }
+
+        const row = new ActionRowBuilder().addComponents(
+          new ButtonBuilder().setCustomId('continuar_pedido').setLabel('Continuar con el pedido').setStyle(ButtonStyle.Success).setEmoji('➡️'),
+          new ButtonBuilder().setCustomId('user_add').setLabel('Agregar otro').setStyle(ButtonStyle.Secondary),
+          new ButtonBuilder().setCustomId('user_remove').setLabel('Quitar último').setStyle(ButtonStyle.Danger)
+        );
+
+        return interaction.reply({
+          content: `✅ Se agregaron **${addedData.length}** usuarios.\nLista: ${sesion.usuarios.join(', ')}`,
+          components: [row],
+          ephemeral: true
+        });
       }
       return;
     }
