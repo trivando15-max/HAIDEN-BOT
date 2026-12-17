@@ -976,7 +976,7 @@ client.on('interactionCreate', async interaction => {
           new ButtonBuilder().setCustomId('user_add').setLabel('Agregar otro').setStyle(ButtonStyle.Secondary),
           new ButtonBuilder().setCustomId('user_remove').setLabel('Quitar último').setStyle(ButtonStyle.Danger)
         );
-        return interaction.reply({ embeds: [embed], components: [row], ephemeral: true });
+        return interaction.reply({ embeds: [embed], components: [row] });
       }
 
       if (interaction.customId === 'modal_add_multi') {
@@ -1101,12 +1101,23 @@ client.on('interactionCreate', async interaction => {
       const embed = new EmbedBuilder()
         .setColor(0x00ff88)
         .setAuthor({ name: HEADER })
-        .setTitle('Perfil de ' + user.username)
-        .setDescription(EMOJI_STAR + ' **Rango:** ' + rol.nombre + '\n' + EMOJI_ROBUX + ' **Robux:** ' + data.robux + '\n' + EMOJI_MONEY + ' **Gastado:** $' + data.dinero.toFixed(2) + '\n' + EMOJI_BAGS + ' **Compras:** ' + data.compras)
+        .setTitle('# ' + EMOJI_FELIZ + ' 𝐏𝐞𝐫𝐟𝐢𝐥 𝐝𝐞: ' + user.username)
+        .setDescription(
+          EMOJI_STAR + ' **𝐑𝐀𝐍𝐆𝐎**\n' + rol.nombre + '\n\n' +
+          EMOJI_ROBUX + ' **𝐑𝐎𝐁𝐔𝐗 𝐂𝐎𝐌𝐏𝐑𝐀𝐃𝐎𝐒**\n' + data.robux.toLocaleString() + '\n\n' +
+          EMOJI_MONEY + ' **𝐃𝐈𝐍𝐄𝐑𝐎 𝐆𝐀𝐒𝐓𝐀𝐃𝐎**\n$' + data.dinero.toFixed(2) + '\n\n' +
+          EMOJI_BAGS + ' **𝐂𝐎𝐌𝐏𝐑𝐀𝐒**\n' + data.compras
+        )
         .setFooter({ text: FOOTER });
       return interaction.editReply({ embeds: [embed] });
     }
 
+    if (interaction.commandName === 'precio') {
+      return interaction.editReply('Usá el comando con las opciones o escribí !precio para la versión guiada.');
+    }
+    if (interaction.commandName === 'top') {
+      return interaction.editReply('Top de compradores (próximamente en esta versión).');
+    }
     return interaction.editReply('Comando disponible. Usá !pagocon, !juegos, etc.');
 
   } catch (e) {
