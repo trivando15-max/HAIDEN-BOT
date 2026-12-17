@@ -850,7 +850,7 @@ client.on('interactionCreate', async interaction => {
         }
         if (interaction.customId === 'user_add_multi') {
           const modal = new ModalBuilder().setCustomId('modal_add_multi').setTitle('Varios usuarios');
-          const input = new TextInputBuilder().setCustomId('usernames_input').setLabel('Usuarios').setStyle(TextInputStyle.Paragraph).setPlaceholder('user1 user2').setRequired(true);
+          const input = new TextInputBuilder().setCustomId('usernames_input').setLabel('Usuarios').setStyle(TextInputStyle.Paragraph).setPlaceholder('trivando(800) otro(500) o trivando (800)').setRequired(true);
           modal.addComponents(new ActionRowBuilder().addComponents(input));
           return await interaction.showModal(modal);
         }
@@ -974,16 +974,24 @@ client.on('interactionCreate', async interaction => {
 
       if (interaction.customId === 'modal_add_multi') {
         const text = interaction.fields.getTextInputValue('usernames_input');
-        const names = text.split(/[\s,]+/).filter(Boolean);
+        // Acepta: usuario(800) o usuario (800)
+        const matches = [...text.matchAll(/([a-zA-Z0-9_]+)\s*\(\s*(\d+)\s*\)/g)];
         if (!sesion.usuarios) sesion.usuarios = [];
+        if (!sesion.cantidades) sesion.cantidades = {};
         const addedData = [];
-        for (const n of names) {
-          const d = await getRobloxUserData(n);
+        let total = 0;
+        for (const m of matches) {
+          const username = m[1];
+          const cant = parseInt(m[2]);
+          const d = await getRobloxUserData(username);
           if (d && !sesion.usuarios.includes(d.username)) {
             sesion.usuarios.push(d.username);
-            addedData.push(d);
+            sesion.cantidades[d.username] = cant;
+            addedData.push({ ...d, cant });
+            total += cant;
           }
         }
+        sesion.cantidad = (sesion.cantidad || 0) + total;
 
         if (addedData.length === 0) {
           return interaction.reply({ content: '❌ No se encontró ningún usuario válido.', ephemeral: true });
