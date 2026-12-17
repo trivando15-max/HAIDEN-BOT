@@ -491,7 +491,7 @@ client.on('messageCreate', async (message) => {
       .setAuthor({ name: HEADER })
       .setTitle('🎮 Juegos populares para Regalo')
       .setDescription(
-        '**Top juegos con Regalo (gamepass del juego)**\n\n' +
+        '**🎮 Top juegos con sistema de Regalo**\n\n' +
         '1. Ink Game\n' +
         '2. Blade Ball\n' +
         '3. Dress to Impress\n' +
@@ -499,7 +499,7 @@ client.on('messageCreate', async (message) => {
         '5. Rivals\n' +
         '6. Baddies\n' +
         '7. Da Hood\n' +
-        '8. Welcome to Bloxburg\n' +
+        '8. Roba un Huevo\n' +
         '9. Steal a Brainrot\n' +
         '10. 99 Nights in the Forest\n' +
         '11. Adopt Me\n' +
@@ -882,13 +882,15 @@ client.on('interactionCreate', async interaction => {
           sesiones.delete(interaction.user.id);
           return interaction.update({ content: EMOJI_VERI + ' Producto: **' + producto.nombre + '**\nEl staff usará /vouch.', components: [] });
         }
-        sesion.paso = 'cantidad';
-        const row = new ActionRowBuilder().addComponents(
-          new ButtonBuilder().setCustomId('open_cantidad_modal').setLabel('Escribir cantidad').setStyle(ButtonStyle.Primary)
+        sesion.paso = 'usuario';
+        const userRow = new ActionRowBuilder().addComponents(
+          new ButtonBuilder().setCustomId('user_add').setLabel('Agregar usuario').setStyle(ButtonStyle.Success).setEmoji('👤'),
+          new ButtonBuilder().setCustomId('user_add_multi').setLabel('Agregar varios').setStyle(ButtonStyle.Primary).setEmoji('👥'),
+          new ButtonBuilder().setCustomId('user_remove').setLabel('Quitar último').setStyle(ButtonStyle.Danger).setEmoji('🗑️')
         );
         return interaction.update({
-          content: EMOJI_VERI + ' Producto: **' + producto.nombre + '**\nTocá el botón o usá !cantidad',
-          components: [row]
+          content: EMOJI_VERI + ' Producto: **' + producto.nombre + '**\n\nAgregá los usuarios en formato: **usuario(robux)**\nEjemplo: trivando(800) otro(500)',
+          components: [userRow]
         });
       }
       return;
@@ -1030,7 +1032,7 @@ client.on('interactionCreate', async interaction => {
         .setAuthor({ name: HEADER })
         .setTitle('🎮 Juegos populares para Regalo')
         .setDescription(
-          '**Top juegos con Regalo (gamepass del juego)**\n\n' +
+          '**🎮 Top juegos con sistema de Regalo**\n\n' +
           '1. Ink Game\n' +
           '2. Blade Ball\n' +
           '3. Dress to Impress\n' +
@@ -1038,7 +1040,7 @@ client.on('interactionCreate', async interaction => {
           '5. Rivals\n' +
           '6. Baddies\n' +
           '7. Da Hood\n' +
-          '8. Welcome to Bloxburg\n' +
+          '8. Roba un Huevo\n' +
           '9. Steal a Brainrot\n' +
           '10. 99 Nights in the Forest\n' +
           '11. Adopt Me\n' +
