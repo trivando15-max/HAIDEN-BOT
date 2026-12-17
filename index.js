@@ -424,6 +424,7 @@ client.once('ready', async () => {
       .addStringOption(o => o.setName('precio').setDescription('Precio pagado').setRequired(true))
       .addStringOption(o => o.setName('referencia').setDescription('Referencia o ticket').setRequired(false)),
     new SlashCommandBuilder().setName('top').setDescription('Top compradores'),
+    new SlashCommandBuilder().setName('juegos').setDescription('Lista de juegos para regalo'),
     new SlashCommandBuilder().setName('perfil').setDescription('Tu perfil de comprador').addUserOption(o => o.setName('usuario').setDescription('Usuario').setRequired(false)),
     new SlashCommandBuilder().setName('precio').setDescription('Calculadora de precios')
       .addStringOption(o => o.setName('tipo').setDescription('Tipo de cálculo').setRequired(true).addChoices(
@@ -983,20 +984,24 @@ client.on('interactionCreate', async interaction => {
         }
 
         if (addedData.length === 0) {
-          return interaction.reply({ content: 'No se pudo agregar ningún usuario válido.', ephemeral: true });
+          return interaction.reply({ content: '❌ No se encontró ningún usuario válido.', ephemeral: true });
         }
 
-        // Enviar un embed por cada usuario agregado
+        // Public message per user
         for (const d of addedData) {
-          const avatar = await getRobloxAvatar(d.id);
-          const embed = new EmbedBuilder()
-            .setColor(0x00ff88)
-            .setAuthor({ name: HEADER })
-            .setThumbnail(avatar)
-            .setTitle('✅ Usuario agregado')
-            .setDescription(`**Username:** ${d.username}\n**Display Name:** ${d.displayName}`)
-            .setFooter({ text: FOOTER });
-          await interaction.channel.send({ embeds: [embed] }).catch(() => {});
+          try {
+            const avatar = await getRobloxAvatar(d.id);
+            const embed = new EmbedBuilder()
+              .setColor(0x00ff88)
+              .setAuthor({ name: HEADER })
+              .setThumbnail(avatar)
+              .setTitle('✅ ' + d.username)
+              .setDescription('**Display Name:** ' + (d.displayName || d.username))
+              .setFooter({ text: FOOTER });
+            await interaction.channel.send({ embeds: [embed] });
+          } catch (err) {
+            await interaction.channel.send('✅ ' + d.username);
+          }
         }
 
         const row = new ActionRowBuilder().addComponents(
@@ -1006,7 +1011,7 @@ client.on('interactionCreate', async interaction => {
         );
 
         return interaction.reply({
-          content: `✅ Se agregaron **${addedData.length}** usuarios.\nLista: ${sesion.usuarios.join(', ')}`,
+          content: '✅ Agregados: ' + addedData.map(d => d.username).join(', '),
           components: [row],
           ephemeral: true
         });
