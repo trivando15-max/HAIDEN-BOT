@@ -385,9 +385,9 @@ async function finalizarCompra(channel, userId, sesion) {
   const resumen = 
     `**📋 RESUMEN DE COMPRA**\n` +
     `Cliente: <@${userId}>\n` +
-    (sesion.usuarios?.length ? `Usuarios Roblox: ${sesion.usuarios.join(', ')}\n` : '') +
+    (sesion.usuarios?.length ? `Usuarios Roblox:\n${sesion.usuarios.map(u => `• ${u}: ${(sesion.cantidades?.[u] || 0).toLocaleString()} Robux`).join('\n')}\n` : '') +
     `Producto: ${producto.nombre}\n` +
-    `Cantidad: ${sesion.cantidad.toLocaleString()} ${sesion.producto === 'pavos' ? 'Pavos' : 'Robux'}\n` +
+    `Cantidad total: ${sesion.cantidad.toLocaleString()} ${sesion.producto === 'pavos' ? 'Pavos' : 'Robux'}\n` +
     (sesion.juego ? `Juego: ${sesion.juego}\n` : '') +
     `País: ${pais.nombre}\n` +
     `Precio: ${precioTexto}\n` +
@@ -850,7 +850,7 @@ client.on('interactionCreate', async interaction => {
         }
         if (interaction.customId === 'user_add_multi') {
           const modal = new ModalBuilder().setCustomId('modal_add_multi').setTitle('Varios usuarios');
-          const input = new TextInputBuilder().setCustomId('usernames_input').setLabel('Usuarios').setStyle(TextInputStyle.Paragraph).setPlaceholder('trivando(800) otro(500) o trivando (800)').setRequired(true);
+          const input = new TextInputBuilder().setCustomId('usernames_input').setLabel('Usuarios').setStyle(TextInputStyle.Paragraph).setPlaceholder('Usuario (monto) Usuario (monto) o trivando (800)').setRequired(true);
           modal.addComponents(new ActionRowBuilder().addComponents(input));
           return await interaction.showModal(modal);
         }
@@ -889,7 +889,7 @@ client.on('interactionCreate', async interaction => {
           new ButtonBuilder().setCustomId('user_remove').setLabel('Quitar último').setStyle(ButtonStyle.Danger).setEmoji('🗑️')
         );
         return interaction.update({
-          content: EMOJI_VERI + ' Producto: **' + producto.nombre + '**\n\nAgregá los usuarios en formato: **usuario(robux)**\nEjemplo: trivando(800) otro(500)',
+          content: EMOJI_VERI + ' Producto: **' + producto.nombre + '**\n\nAgregá los usuarios en formato: **usuario(robux)**\nEjemplo: Usuario (monto) Usuario (monto)',
           components: [userRow]
         });
       }
@@ -1006,7 +1006,7 @@ client.on('interactionCreate', async interaction => {
               .setAuthor({ name: HEADER })
               .setThumbnail(avatar)
               .setTitle('✅ ' + d.username)
-              .setDescription('**Display Name:** ' + (d.displayName || d.username))
+              .setDescription('**Display Name:** ' + (d.displayName || d.username) + '\n**Robux:** ' + (d.cant || sesion.cantidades?.[d.username] || 0).toLocaleString())
               .setFooter({ text: FOOTER });
             await interaction.channel.send({ embeds: [embed] });
           } catch (err) {
