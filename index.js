@@ -98,9 +98,25 @@ const METODOS_ROBUX = {
 
 async function loadCompras() {
   const { data, error } = await supabase.from('compradores').select('*');
-  if (error) { console.error('Supabase load error:', error); return {}; }
+  if (error) { console.error('Supabase load error:', error); }
   const obj = {};
   (data || []).forEach(row => { obj[row.discord_id] = { robux: row.robux || 0, dinero: row.dinero || 0, compras: row.compras || 0 }; });
+
+  // Migrate from local compras.json if Supabase is empty
+  if (Object.keys(obj).length === 0 && fs.existsSync(COMPRAS_FILE)) {
+    try {
+      const local = JSON.parse(fs.readFileSync(COMPRAS_FILE, 'utf8'));
+      if (Object.keys(local).length > 0) {
+        console.log('Migrando datos locales a Supabase...');
+        const rows = Object.entries(local).map(([id, d]) => ({ discord_id: id, robux: d.robux || 0, dinero: d.dinero || 0, compras: d.compras || 0 }));
+        const { error: upErr } = await supabase.from('compradores').upsert(rows, { onConflict: 'discord_id' });
+        if (!upErr) {
+          console.log('Migración completada.');
+          return local;
+        }
+      }
+    } catch (e) { console.error('Migration error:', e); }
+  }
   return obj;
 }
 async function saveCompras() {
