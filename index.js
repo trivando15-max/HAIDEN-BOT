@@ -850,7 +850,7 @@ client.on('interactionCreate', async interaction => {
         }
         if (interaction.customId === 'user_add_multi') {
           const modal = new ModalBuilder().setCustomId('modal_add_multi').setTitle('Varios usuarios');
-          const input = new TextInputBuilder().setCustomId('usernames_input').setLabel('Usuarios').setStyle(TextInputStyle.Paragraph).setPlaceholder('user1 user2').setRequired(true);
+          const input = new TextInputBuilder().setCustomId('usernames_input').setLabel('Usuarios (formato: usuario(robux))').setStyle(TextInputStyle.Paragraph).setPlaceholder('user1 user2').setRequired(true);
           modal.addComponents(new ActionRowBuilder().addComponents(input));
           return await interaction.showModal(modal);
         }
@@ -882,13 +882,15 @@ client.on('interactionCreate', async interaction => {
           sesiones.delete(interaction.user.id);
           return interaction.update({ content: EMOJI_VERI + ' Producto: **' + producto.nombre + '**\nEl staff usará /vouch.', components: [] });
         }
-        sesion.paso = 'cantidad';
-        const row = new ActionRowBuilder().addComponents(
-          new ButtonBuilder().setCustomId('open_cantidad_modal').setLabel('Escribir cantidad').setStyle(ButtonStyle.Primary)
+        sesion.paso = 'usuario';
+        const userRow = new ActionRowBuilder().addComponents(
+          new ButtonBuilder().setCustomId('user_add').setLabel('Agregar usuario').setStyle(ButtonStyle.Success).setEmoji('👤'),
+          new ButtonBuilder().setCustomId('user_add_multi').setLabel('Agregar varios').setStyle(ButtonStyle.Primary).setEmoji('👥'),
+          new ButtonBuilder().setCustomId('user_remove').setLabel('Quitar último').setStyle(ButtonStyle.Danger).setEmoji('🗑️')
         );
         return interaction.update({
-          content: EMOJI_VERI + ' Producto: **' + producto.nombre + '**\nTocá el botón o usá !cantidad',
-          components: [row]
+          content: EMOJI_VERI + ' Producto: **' + producto.nombre + '**\n\nAgregá los usuarios en formato: **usuario(robux)**\nEjemplo: trivando(800) otro(500)',
+          components: [userRow]
         });
       }
       return;
@@ -972,16 +974,25 @@ client.on('interactionCreate', async interaction => {
 
       if (interaction.customId === 'modal_add_multi') {
         const text = interaction.fields.getTextInputValue('usernames_input');
-        const names = text.split(/[\s,]+/).filter(Boolean);
+        const matches = text.match(/([a-zA-Z0-9_]+)\s*\(\s*(\d+)\s*\)/g) || [];
         if (!sesion.usuarios) sesion.usuarios = [];
+        if (!sesion.cantidades) sesion.cantidades = {};
         const addedData = [];
-        for (const n of names) {
-          const d = await getRobloxUserData(n);
+        let total = 0;
+        for (const m of matches) {
+          const parts = m.match(/([a-zA-Z0-9_]+)\s*\(\s*(\d+)\s*\)/);
+          if (!parts) continue;
+          const username = parts[1];
+          const cant = parseInt(parts[2]);
+          const d = await getRobloxUserData(username);
           if (d && !sesion.usuarios.includes(d.username)) {
             sesion.usuarios.push(d.username);
-            addedData.push(d);
+            sesion.cantidades[d.username] = cant;
+            addedData.push({...d, cant});
+            total += cant;
           }
         }
+        sesion.cantidad = (sesion.cantidad || 0) + total;
 
         if (addedData.length === 0) {
           return interaction.reply({ content: '❌ No se encontró ningún usuario válido.', ephemeral: true });
