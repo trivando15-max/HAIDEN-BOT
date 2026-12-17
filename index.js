@@ -545,36 +545,36 @@ client.on('messageCreate', async (message) => {
       .setTitle('🎮 Juegos populares para Regalo')
       .setDescription(
         '**🎮 Juegos populares para Regalo**\n\n' +
-        'Ink Game\n' +
-        'Blade Ball\n' +
-        'Dress to Impress\n' +
-        'Blox Fruits\n' +
-        'Rivals\n' +
-        'Baddies\n' +
-        'Da Hood\n' +
-        'Roba un Huevo\n' +
-        'Steal a Brainrot\n' +
-        '99 Nights in the Forest\n' +
-        'Adopt Me!\n' +
-        'Pet Simulator 99\n' +
-        'Brookhaven\n' +
-        'Tower of Hell\n' +
-        'Jailbreak\n' +
-        'Arsenal\n' +
-        'BedWars\n' +
-        'Doors\n' +
-        'Pls Donate\n' +
-        'Royale High\n' +
-        'Theme Park Tycoon 2\n' +
-        'Welcome to Bloxburg\n' +
-        'Murder Mystery 2\n' +
-        'Piggy\n' +
-        'Bee Swarm Simulator\n' +
-        'King Legacy\n' +
-        'Anime Adventures\n' +
-        'All Star Tower Defense\n' +
-        'Strongest Battlegrounds\n' +
-        'Grow a Garden'
+        'Ink Game — Mismo servidor\n' +
+        'Blade Ball — Mismo servidor\n' +
+        'Dress to Impress — Mismo servidor\n' +
+        'Blox Fruits — Entrega global\n' +
+        'Rivals — Mismo servidor\n' +
+        'Baddies — Mismo servidor\n' +
+        'Da Hood — Mismo servidor\n' +
+        'Roba un Huevo — Mismo servidor\n' +
+        'Steal a Brainrot — Mismo servidor\n' +
+        '99 Nights in the Forest — Mismo servidor\n' +
+        'Brookhaven — Entrega global\n' +
+        'Adopt Me! — Mismo servidor\n' +
+        'Pet Simulator 99 — Mismo servidor\n' +
+        'Jailbreak — Mismo servidor\n' +
+        'Arsenal — Mismo servidor\n' +
+        'BedWars — Mismo servidor\n' +
+        'Doors — Mismo servidor\n' +
+        'Murder Mystery 2 — Mismo servidor\n' +
+        'Piggy — Mismo servidor\n' +
+        'Bee Swarm Simulator — Mismo servidor\n' +
+        'King Legacy — Mismo servidor\n' +
+        'Anime Adventures — Mismo servidor\n' +
+        'All Star Tower Defense — Mismo servidor\n' +
+        'Strongest Battlegrounds — Mismo servidor\n' +
+        'Grow a Garden — Mismo servidor\n' +
+        'Royale High — Mismo servidor\n' +
+        'Welcome to Bloxburg — Mismo servidor\n' +
+        'Pls Donate — Entrega global\n' +
+        'Theme Park Tycoon 2 — Mismo servidor\n' +
+        'Murder Mystery 2 — Mismo servidor'
       )
       .setFooter({ text: FOOTER });
     return message.reply({ embeds: [embed] });
