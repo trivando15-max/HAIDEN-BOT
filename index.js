@@ -1086,33 +1086,50 @@ client.on('interactionCreate', async interaction => {
       return interaction.editReply({ embeds: [embed] });
     }
 
-    if (interaction.commandName === 'verificar') {
+        if (interaction.commandName === 'verificar') {
+      await interaction.deferReply();
       const username = interaction.options.getString('usuario');
       const userData = await getRobloxUserData(username);
       if (!userData) return interaction.editReply('Usuario no encontrado.');
       const avatar = await getRobloxAvatar(userData.id);
-      let elegibles = [], espera = [], sin = [];
+
+      let elegibles = 0, espera = 0, noUnido = 0;
+      let txtE = '', txtEs = '', txtN = '';
+
       for (const g of GROUPS) {
-        const mem = await getMembership(g.id, userData.id);
-        const link = `https://www.roblox.com/groups/${g.id}`;
-        if (!mem) sin.push(`  [${g.name}](${link})\n└ No pertenece al grupo`);
-        else if (mem.days >= 15) elegibles.push(`  [${g.name}](${link})\n└ Cumple ${mem.days}/15 días`);
-        else espera.push(`  [${g.name}](${link})\n└ Lleva ${mem.days}/15 días`);
+        const m = await getMembership(g.id, userData.id);
+        const url = g.url || `https://www.roblox.com/groups/${g.id}`;
+        if (!m) {
+          noUnido++;
+          txtN += `${EMOJI_RED} ${EMOJI_ROBLOX} [${g.name}](${url})\n└ No pertenece al grupo\n\n`;
+        } else if (m.days >= 15) {
+          elegibles++;
+          txtE += `${EMOJI_VERI} ${EMOJI_ROBLOX} [${g.name}](${url})\n└ Cumple ${m.days}/15 días\n\n`;
+        } else {
+          espera++;
+          txtEs += `${EMOJI_ORANGE} ${EMOJI_ROBLOX} [${g.name}](${url})\n└ Lleva ${m.days}/15 días\n\n`;
+        }
       }
-      let desc = `# ${EMOJI_FELIZ} Verificación de ${userData.username}\n**RESUMEN DE VERIFICACIÓN**\n${EMOJI_VERI} ${elegibles.length} elegibles  ${EMOJI_ORANGE} ${espera.length} en espera  ${EMOJI_RED} ${sin.length} sin unirse\n${GROUPS.length} grupos configurados\n\n`;
-      if (elegibles.length) desc += `**GRUPOS ELEGIBLES (${elegibles.length})**\n${elegibles.join('\n\n')}\n\n`;
-      if (espera.length) desc += `**EN ESPERA (${espera.length})**\n${espera.join('\n\n')}\n\n`;
-      if (sin.length) desc += `**SIN UNIRSE (${sin.length})**\n${sin.join('\n\n')}`;
+
+      let desc = `# ${EMOJI_FELIZ} Verificación de ${userData.username}\n`;
+      desc += `**RESUMEN DE VERIFICACIÓN**\n`;
+      desc += `${EMOJI_VERI} ${elegibles} elegibles  ${EMOJI_ORANGE} ${espera} en espera  ${EMOJI_RED} ${noUnido} sin unirse\n`;
+      desc += `${GROUPS.length} grupos configurados\n\n`;
+
+      if (elegibles) desc += `**GRUPOS ELEGIBLES (${elegibles})**\n${txtE}`;
+      if (espera) desc += `**EN ESPERA (${espera})**\n${txtEs}`;
+      if (noUnido) desc += `**SIN UNIRSE (${noUnido})**\n${txtN}`;
+
       const embed = new EmbedBuilder()
         .setColor(0x5865F2)
         .setAuthor({ name: HEADER })
         .setThumbnail(avatar)
-        .setDescription(desc)
+        .setDescription(desc.slice(0, 4096))
         .setFooter({ text: FOOTER });
+
       return interaction.editReply({ embeds: [embed] });
     }
-
-    if (interaction.commandName === 'perfil') {
+if (interaction.commandName === 'perfil') {
       const user = interaction.options.getUser('usuario') || interaction.user;
       const data = compradores[user.id] || { robux: 0, dinero: 0, compras: 0 };
       const rol = getRolActual(data.dinero);
