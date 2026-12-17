@@ -840,7 +840,7 @@ _ _   ✦     .     　⁺ 　 .     ✧     .     　⁺ 　 .     ⊹       . 
 async function crearEmbedPrecio(paisKey, cantidad, tipo) {
   const pais = PAISES[paisKey];
   if (!pais) return null;
-  const dir = tipo === 'dinero_a_producto' ? 'dinero_a_producto' : 'producto_a_dinero';
+  const dir = tipo === 'a_robux' ? 'dinero_a_producto' : 'producto_a_dinero';
   const resultado = await calcularPrecio(paisKey, cantidad, 'grupo', dir);
   if (!resultado) return null;
   const embed = new EmbedBuilder()
@@ -848,9 +848,8 @@ async function crearEmbedPrecio(paisKey, cantidad, tipo) {
     .setAuthor({ name: HEADER })
     .setDescription(
       '# ' + pais.flag + ' ' + pais.nombre + '\n' +
-      (dir === 'dinero_a_producto' 
-        ? '**Dinero:**\n`' + cantidad.toLocaleString() + ' ' + pais.moneda + '`\n\n**Robux que obtenés:**\n# `' + resultado.productoCantidad.toLocaleString() + ' Robux`\n\n'
-        : '**Cantidad:**\n`' + cantidad.toLocaleString() + ' Robux`\n\n**Precio total:**\n# `' + resultado.total.toFixed(2) + ' ' + pais.moneda + '`\n\n') +
+      '**Cantidad:**\n`' + cantidad.toLocaleString() + ' Robux`\n\n' +
+      '**Precio total:**\n# `' + resultado.total.toFixed(2) + ' ' + pais.moneda + '`\n\n' +
       '**Tarifa:** `' + resultado.tarifa.toFixed(2) + ' ' + pais.moneda + ' / 1.000 Robux`\n\n' +
       '━━━━━━━━━━━━━━━━━━━━\n' +
       '**Haiden Store**\n_Cotización automática de Robux_'
@@ -1253,16 +1252,16 @@ client.on('interactionCreate', async interaction => {
       const embed = new EmbedBuilder()
         .setColor(0x00ff88)
         .setAuthor({ name: HEADER })
-        .setDescription(
-          '# ¡Nueva compra registrada!\n' +
-          cliente.toString() + ' ha realizado una compra en Haiden Store.\n\n' +
-          '**Cliente**\n' + cliente.toString() + '\n\n' +
-          '**Referencia**\n`' + referencia + '`\n\n' +
-          '**Compra**\n' + producto + '\n\n' +
-          '**Cantidad**\n' + cantidad.toLocaleString() + ' Robux\n\n' +
-          '**Precio**\n' + precio + '\n\n' +
-          '**Rango**\n' + rol.nombre + '\n\n' +
-          '**Progreso**\n' + barra + (next ? '\nFaltan ' + next.needed.toFixed(2) + ' USDT' : '')
+        .setTitle('🛒 ¡Nueva compra registrada!')
+        .setDescription(cliente.toString() + ' ha realizado una compra en Haiden Store.')
+        .addFields(
+          { name: '👤 Cliente', value: cliente.toString(), inline: true },
+          { name: '📋 Referencia', value: '`' + referencia + '`', inline: true },
+          { name: '🛒 Compra', value: producto, inline: true },
+          { name: '💎 Cantidad', value: cantidad.toLocaleString() + ' Robux', inline: true },
+          { name: '💵 Precio', value: precio, inline: true },
+          { name: '🏆 Rango', value: rol.nombre, inline: true },
+          { name: '📊 Progreso', value: barra + (next ? '\nFaltan ' + next.needed.toFixed(2) + ' USDT' : ''), inline: false }
         )
         .setFooter({ text: FOOTER });
 
