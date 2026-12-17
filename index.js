@@ -99,9 +99,26 @@ const METODOS_ROBUX = {
 
 async function loadCompras() {
   const { data, error } = await supabase.from('compradores').select('*');
-  if (error) { console.error('Supabase load error:', error); return {}; }
+  if (error) console.error('Supabase load error:', error);
   const obj = {};
   (data || []).forEach(row => { obj[row.discord_id] = { robux: row.robux || 0, dinero: row.dinero || 0, compras: row.compras || 0 }; });
+
+  if (Object.keys(obj).length === 0 && fs.existsSync(COMPRAS_FILE)) {
+    try {
+      const local = JSON.parse(fs.readFileSync(COMPRAS_FILE, 'utf8'));
+      if (Object.keys(local).length > 0) {
+        console.log('Migrando compras.json a Supabase...');
+        const rows = Object.entries(local).map(([id, d]) => ({
+          discord_id: id, robux: d.robux || 0, dinero: d.dinero || 0, compras: d.compras || 0
+        }));
+        const { error: upErr } = await supabase.from('compradores').upsert(rows, { onConflict: 'discord_id' });
+        if (!upErr) {
+          console.log('Migración OK, ' + rows.length + ' registros.');
+          return local;
+        } else console.error('Migration upsert error:', upErr);
+      }
+    } catch (e) { console.error('Migration error:', e); }
+  }
   return obj;
 }
 async function saveCompras() {
@@ -1096,9 +1113,9 @@ client.on('interactionCreate', async interaction => {
       for (const g of GROUPS) {
         const mem = await getMembership(g.id, userData.id);
         const link = `https://www.roblox.com/groups/${g.id}`;
-        if (!mem) sin.push(`  [${g.name}](${link})\n└ No pertenece al grupo`);
-        else if (mem.days >= 15) elegibles.push(`  [${g.name}](${link})\n└ Cumple ${mem.days}/15 días`);
-        else espera.push(`  [${g.name}](${link})\n└ Lleva ${mem.days}/15 días`);
+        if (!mem) sin.push(`${EMOJI_RED} [${g.name}](${link})\n└ No pertenece al grupo`);
+        else if (mem.days >= 15) elegibles.push(`${EMOJI_VERI} [${g.name}](${link})\n└ Cumple ${mem.days}/15 días`);
+        else espera.push(`${EMOJI_ORANGE} [${g.name}](${link})\n└ Lleva ${mem.days}/15 días`);
       }
       let desc = `# ${EMOJI_FELIZ} Verificación de ${userData.username}\n**RESUMEN DE VERIFICACIÓN**\n${EMOJI_VERI} ${elegibles.length} elegibles  ${EMOJI_ORANGE} ${espera.length} en espera  ${EMOJI_RED} ${sin.length} sin unirse\n${GROUPS.length} grupos configurados\n\n`;
       if (elegibles.length) desc += `**GRUPOS ELEGIBLES (${elegibles.length})**\n${elegibles.join('\n\n')}\n\n`;
@@ -1121,6 +1138,7 @@ client.on('interactionCreate', async interaction => {
         .setColor(0x00ff88)
         .setAuthor({ name: HEADER })
         .setTitle('# ' + EMOJI_FELIZ + ' 𝐏𝐞𝐫𝐟𝐢𝐥 𝐝𝐞: ' + user.username)
+        .setThumbnail(user.displayAvatarURL({ size: 256 }))
         .setDescription(
           EMOJI_STAR + ' **𝐑𝐀𝐍𝐆𝐎**\n' + rol.nombre + '\n\n' +
           EMOJI_ROBUX + ' **𝐑𝐎𝐁𝐔𝐗 𝐂𝐎𝐌𝐏𝐑𝐀𝐃𝐎𝐒**\n' + data.robux.toLocaleString() + '\n\n' +
