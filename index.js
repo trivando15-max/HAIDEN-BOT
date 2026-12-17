@@ -6,8 +6,8 @@ const express = require('express');
 require('dotenv').config();
 
 const supabase = createClient(
-  'https://touerkkcyxfudayyeseo.supabase.co',
-  'sb_publishable_c_s-u-mghuZbdRLUWJOKUQ_YAwPqGJr'
+  'https://suefsfkhqjimxfbasbco.supabase.co',
+  'sb_publishable_pWaGMj8yUrYWsM9ZAp0HIA_WwYlw7Aq'
 );
 
 const client = new Client({ intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent, GatewayIntentBits.GuildMembers] });
