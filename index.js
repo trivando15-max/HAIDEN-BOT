@@ -545,36 +545,29 @@ client.on('messageCreate', async (message) => {
       .setTitle('🎮 Juegos populares para Regalo')
       .setDescription(
         '**🎮 Juegos populares para Regalo**\n\n' +
-        'Ink Game — Mismo servidor\n' +
-        'Blade Ball — Mismo servidor\n' +
-        'Dress to Impress — Mismo servidor\n' +
-        'Blox Fruits — Entrega global\n' +
-        'Rivals — Mismo servidor\n' +
-        'Baddies — Mismo servidor\n' +
-        'Da Hood — Mismo servidor\n' +
-        'Roba un Huevo — Mismo servidor\n' +
-        'Steal a Brainrot — Mismo servidor\n' +
-        '99 Nights in the Forest — Mismo servidor\n' +
-        'Brookhaven — Entrega global\n' +
-        'Adopt Me! — Mismo servidor\n' +
-        'Pet Simulator 99 — Mismo servidor\n' +
-        'Jailbreak — Mismo servidor\n' +
-        'Arsenal — Mismo servidor\n' +
-        'BedWars — Mismo servidor\n' +
-        'Doors — Mismo servidor\n' +
-        'Murder Mystery 2 — Mismo servidor\n' +
-        'Piggy — Mismo servidor\n' +
-        'Bee Swarm Simulator — Mismo servidor\n' +
-        'King Legacy — Mismo servidor\n' +
-        'Anime Adventures — Mismo servidor\n' +
-        'All Star Tower Defense — Mismo servidor\n' +
-        'Strongest Battlegrounds — Mismo servidor\n' +
-        'Grow a Garden — Mismo servidor\n' +
-        'Royale High — Mismo servidor\n' +
-        'Welcome to Bloxburg — Mismo servidor\n' +
-        'Pls Donate — Entrega global\n' +
-        'Theme Park Tycoon 2 — Mismo servidor\n' +
-        'Murder Mystery 2 — Mismo servidor'
+          '🍎 Ink Game — Mismo servidor\n' +
+          '⚔️ Blade Ball — Mismo servidor\n' +
+          '👗 Dress to Impress — Mismo servidor\n' +
+          '🍎 Blox Fruits — Entrega global\n' +
+          '🎯 Rivals — Mismo servidor\n' +
+          '💅 Baddies — Mismo servidor\n' +
+          '🔫 Da Hood — Mismo servidor\n' +
+          '🥚 Steal an Egg — Mismo servidor\n' +
+          '🧠 Steal a Brainrot — Mismo servidor\n' +
+          '🌲 99 Nights in the Forest — Mismo servidor\n' +
+          '🏠 Brookhaven — Entrega global\n' +
+          '🐶 Adopt Me! — Mismo servidor\n' +
+          '🥚 Pet Simulator 99 — Mismo servidor\n' +
+          '🔪 Jailbreak — Mismo servidor\n' +
+          '🔫 Arsenal — Mismo servidor\n' +
+          '🛏️ BedWars — Mismo servidor\n' +
+          '🚪 Doors — Mismo servidor\n' +
+          '🐷 Piggy — Mismo servidor\n' +
+          '💪 Strongest Battlegrounds — Mismo servidor\n' +
+          '🌱 Grow a Garden — Mismo servidor\n' +
+          '🏡 Welcome to Bloxburg — Mismo servidor\n' +
+          '💰 Pls Donate — Entrega global\n\n' +
+          '📋 Otros juegos donde se pueda regalar pases del mismo juego...'
       )
       .setFooter({ text: FOOTER });
     return message.reply({ embeds: [embed] });
@@ -704,7 +697,7 @@ _ _   ✦     .     　⁺ 　 .     ✧     .     　⁺ 　 .     ⊹       . 
 
   if (message.channel.id === CLOSED_TICKETS_LOG_CHANNEL && message.author.bot && message.embeds.length) {
     const embed = message.embeds[0];
-    if (false && embed.title && embed.title.toLowerCase().includes('ticket closed')) {
+    if (embed.title && embed.title.toLowerCase().includes('ticket closed')) {
       let userId = null;
       const authorField = embed.fields?.find(f => f.name === 'Ticket Author');
       if (authorField) {
@@ -1142,7 +1135,7 @@ client.on('interactionCreate', async interaction => {
           '🎯 Rivals — Mismo servidor\n' +
           '💅 Baddies — Mismo servidor\n' +
           '🔫 Da Hood — Mismo servidor\n' +
-          '🥚 Roba un Huevo — Mismo servidor\n' +
+          '🥚 Steal an Egg — Mismo servidor\n' +
           '🧠 Steal a Brainrot — Mismo servidor\n' +
           '🌲 99 Nights in the Forest — Mismo servidor\n' +
           '🏠 Brookhaven — Entrega global\n' +
@@ -1152,18 +1145,12 @@ client.on('interactionCreate', async interaction => {
           '🔫 Arsenal — Mismo servidor\n' +
           '🛏️ BedWars — Mismo servidor\n' +
           '🚪 Doors — Mismo servidor\n' +
-          
           '🐷 Piggy — Mismo servidor\n' +
-          
-          
-          
-          
           '💪 Strongest Battlegrounds — Mismo servidor\n' +
           '🌱 Grow a Garden — Mismo servidor\n' +
-          
           '🏡 Welcome to Bloxburg — Mismo servidor\n' +
-          '💰 Pls Donate — Entrega global\n' +
-          ''
+          '💰 Pls Donate — Entrega global\n\n' +
+          '📋 Otros juegos donde se pueda regalar pases del mismo juego...'
         )
         .setFooter({ text: FOOTER });
       return interaction.editReply({ embeds: [embed] });
