@@ -1152,18 +1152,18 @@ client.on('interactionCreate', async interaction => {
           '🔫 Arsenal — Mismo servidor\n' +
           '🛏️ BedWars — Mismo servidor\n' +
           '🚪 Doors — Mismo servidor\n' +
-          '🔪 Murder Mystery 2 — Mismo servidor\n' +
+          
           '🐷 Piggy — Mismo servidor\n' +
-          '🐝 Bee Swarm Simulator — Mismo servidor\n' +
-          '👑 King Legacy — Mismo servidor\n' +
-          '⚔️ Anime Adventures — Mismo servidor\n' +
-          '🏰 All Star Tower Defense — Mismo servidor\n' +
+          
+          
+          
+          
           '💪 Strongest Battlegrounds — Mismo servidor\n' +
           '🌱 Grow a Garden — Mismo servidor\n' +
-          '👑 Royale High — Mismo servidor\n' +
+          
           '🏡 Welcome to Bloxburg — Mismo servidor\n' +
           '💰 Pls Donate — Entrega global\n' +
-          '🎢 Theme Park Tycoon 2 — Mismo servidor'
+          ''
         )
         .setFooter({ text: FOOTER });
       return interaction.editReply({ embeds: [embed] });
