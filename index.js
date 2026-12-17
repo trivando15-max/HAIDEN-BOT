@@ -491,7 +491,7 @@ client.on('messageCreate', async (message) => {
       .setAuthor({ name: HEADER })
       .setTitle('🎮 Juegos populares para Regalo')
       .setDescription(
-        '**Top 20 juegos**\n\n' +
+        '**Top juegos con Regalo (gamepass del juego)**\n\n' +
         '1. Ink Game\n' +
         '2. Blade Ball\n' +
         '3. Dress to Impress\n' +
@@ -506,7 +506,7 @@ client.on('messageCreate', async (message) => {
         '12. Brookhaven\n' +
         '13. Tower of Hell\n' +
         '14. Pet Simulator 99\n' +
-        '15. Murder Mystery 2\n' +
+        '15. Pls Donate — Items\n' +
         '16. Jailbreak\n' +
         '17. Arsenal\n' +
         '18. BedWars\n' +
@@ -1030,7 +1030,7 @@ client.on('interactionCreate', async interaction => {
         .setAuthor({ name: HEADER })
         .setTitle('🎮 Juegos populares para Regalo')
         .setDescription(
-          '**Top 20 juegos**\n\n' +
+          '**Top juegos con Regalo (gamepass del juego)**\n\n' +
           '1. Ink Game\n' +
           '2. Blade Ball\n' +
           '3. Dress to Impress\n' +
@@ -1045,7 +1045,7 @@ client.on('interactionCreate', async interaction => {
           '12. Brookhaven\n' +
           '13. Tower of Hell\n' +
           '14. Pet Simulator 99\n' +
-          '15. Murder Mystery 2\n' +
+          '15. Pls Donate — Items\n' +
           '16. Jailbreak\n' +
           '17. Arsenal\n' +
           '18. BedWars\n' +
