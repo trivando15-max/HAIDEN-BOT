@@ -964,6 +964,18 @@ client.on('interactionCreate', async interaction => {
           return await interaction.showModal(modal);
         }
         
+        if (interaction.customId === 'continuar_a_usuarios') {
+          const userRow = new ActionRowBuilder().addComponents(
+            new ButtonBuilder().setCustomId('user_add').setLabel('Agregar usuario').setStyle(ButtonStyle.Success).setEmoji('👤'),
+            new ButtonBuilder().setCustomId('user_add_multi').setLabel('Agregar varios').setStyle(ButtonStyle.Primary).setEmoji('👥')
+          );
+          return interaction.reply({
+            content: `Ahora agregá los usuarios **uno debajo del otro**:\n**usuario (nombre del producto)**\n**usuario (nombre del producto)**`,
+            components: [userRow],
+            ephemeral: true
+          });
+        }
+
         if (interaction.customId === 'add_otro_pase') {
           // Allow adding another gamepass for the same user
           const modal = new ModalBuilder().setCustomId('modal_gamepass').setTitle('Otro Gamepass');
@@ -1133,18 +1145,23 @@ client.on('interactionCreate', async interaction => {
       if (interaction.customId === 'modal_gamepass') {
         const gamepass = interaction.fields.getTextInputValue('gamepass_input').trim();
         if (!gamepass) return interaction.reply({ content: 'Escribí el nombre del producto.', ephemeral: true });
-        sesion.productoNombre = gamepass;
+        if (!sesion.productos) sesion.productos = [];
+        sesion.productos.push(gamepass);
         const numMatch = gamepass.match(/\((\d+)\)/);
-        if (numMatch) sesion.cantidad = parseInt(numMatch[1]);
+        if (numMatch) sesion.cantidad = (sesion.cantidad || 0) + parseInt(numMatch[1]);
         sesion.paso = 'usuario';
         const userRow = new ActionRowBuilder().addComponents(
           new ButtonBuilder().setCustomId('user_add').setLabel('Agregar usuario').setStyle(ButtonStyle.Success).setEmoji('👤'),
           new ButtonBuilder().setCustomId('user_add_multi').setLabel('Agregar varios').setStyle(ButtonStyle.Primary).setEmoji('👥'),
           new ButtonBuilder().setCustomId('user_remove').setLabel('Quitar último').setStyle(ButtonStyle.Danger).setEmoji('🗑️')
         );
+        const moreRow = new ActionRowBuilder().addComponents(
+          new ButtonBuilder().setCustomId('open_gamepass_modal').setLabel('Agregar otro producto').setStyle(ButtonStyle.Primary).setEmoji('💎'),
+          new ButtonBuilder().setCustomId('continuar_a_usuarios').setLabel('Continuar a usuarios').setStyle(ButtonStyle.Success)
+        );
         return interaction.reply({
-          content: `✅ Producto: **${gamepass}**\n\nAhora agregá los usuarios **uno debajo del otro**:\n**usuario (nombre del producto)**\n**usuario (nombre del producto)**`,
-          components: [userRow],
+          content: `✅ Producto agregado: **${gamepass}**\n\nProductos actuales:\n${sesion.productos.map(p => `• ${p}`).join('\n')}\n\nPodés agregar más productos o continuar a los usuarios.`,
+          components: [moreRow],
           ephemeral: true
         });
       }
