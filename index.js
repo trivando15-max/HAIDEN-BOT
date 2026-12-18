@@ -1164,10 +1164,10 @@ if (interaction.customId === 'eliminar_producto') {
         );
         if (prod === 'regalo') {
           const row = new ActionRowBuilder().addComponents(
-            new ButtonBuilder().setCustomId('open_juego_modal').setLabel('Escribir nombre del juego').setStyle(ButtonStyle.Primary).setEmoji('🎮')
+            new ButtonBuilder().setCustomId('open_gamepass_modal').setLabel('Agregar producto + juego').setStyle(ButtonStyle.Primary).setEmoji('🎮')
           );
           return interaction.update({
-            content: EMOJI_VERI + ' Producto: **' + producto.nombre + '**\n\nPrimero escribí el **nombre del juego**:',
+            content: EMOJI_VERI + ' Producto: **' + producto.nombre + '**\n\nPrimero escribí el **Producto (Robux)** y su **juego de origen**:',
             components: [row]
           });
         }
