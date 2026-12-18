@@ -1164,7 +1164,7 @@ if (interaction.customId === 'eliminar_producto') {
         );
         if (prod === 'regalo') {
           const row = new ActionRowBuilder().addComponents(
-            new ButtonBuilder().setCustomId('open_gamepass_modal').setLabel('Agregar producto + juego').setStyle(ButtonStyle.Primary).setEmoji('🎮')
+            new ButtonBuilder().setCustomId('open_regalo_form').setLabel('Agregar producto').setStyle(ButtonStyle.Primary).setEmoji('🎮')
           );
           return interaction.update({
             content: EMOJI_VERI + ' Producto: **' + producto.nombre + '**\n\nPrimero escribí el **Producto (Robux)** y su **juego de origen**:',
@@ -1262,6 +1262,33 @@ if (interaction.customId === 'eliminar_producto') {
       }
 
       
+      
+      if (interaction.customId === 'open_regalo_form') {
+        const modal = new ModalBuilder().setCustomId('modal_regalo_completo').setTitle('Producto de Regalo');
+        const gameInput = new TextInputBuilder()
+          .setCustomId('juego_input')
+          .setLabel('Juego de origen')
+          .setStyle(TextInputStyle.Short)
+          .setPlaceholder('Blox Fruits')
+          .setRequired(true);
+        const prodInput = new TextInputBuilder()
+          .setCustomId('producto_input')
+          .setLabel('Producto/Pase con precio')
+          .setStyle(TextInputStyle.Short)
+          .setPlaceholder('Fruta Dragon (5000)')
+          .setRequired(true);
+        const userInput = new TextInputBuilder()
+          .setCustomId('usuario_input')
+          .setLabel('Usuario de Roblox')
+          .setStyle(TextInputStyle.Short)
+          .setPlaceholder('SoyUnBotPor')
+          .setRequired(true);
+        modal.addComponents(new ActionRowBuilder().addComponents(gameInput));
+        modal.addComponents(new ActionRowBuilder().addComponents(prodInput));
+        modal.addComponents(new ActionRowBuilder().addComponents(userInput));
+        return await interaction.showModal(modal);
+      }
+
       if (interaction.customId === 'modal_regalo') {
         const producto = interaction.fields.getTextInputValue('producto_input').trim();
         const juego = interaction.fields.getTextInputValue('juego_input').trim();
@@ -1279,6 +1306,50 @@ if (interaction.customId === 'eliminar_producto') {
         return interaction.reply({
           content: `✅ Agregado: **${producto}** de **${juego}**\n\nProductos actuales:\n${sesion.productos.map(p => `• ${p}`).join('\n')}`,
           components: [moreRow],
+          ephemeral: true
+        });
+      }
+
+      
+      if (interaction.customId === 'modal_regalo_completo') {
+        const juego = interaction.fields.getTextInputValue('juego_input').trim();
+        const producto = interaction.fields.getTextInputValue('producto_input').trim();
+        const usuario = interaction.fields.getTextInputValue('usuario_input').trim();
+        
+        const data = await getRobloxUserData(usuario);
+        if (!data) return interaction.reply({ content: '❌ Usuario no encontrado.', ephemeral: true });
+        
+        if (!sesion.productos) sesion.productos = [];
+        if (!sesion.juegos) sesion.juegos = [];
+        if (!sesion.usuarios) sesion.usuarios = [];
+        if (!sesion.userProducts) sesion.userProducts = {};
+        
+        const entry = `${producto} - ${juego}`;
+        sesion.productos.push(entry);
+        if (!sesion.juegos.includes(juego)) sesion.juegos.push(juego);
+        if (!sesion.usuarios.includes(data.username)) sesion.usuarios.push(data.username);
+        if (!sesion.userProducts[data.username]) sesion.userProducts[data.username] = [];
+        sesion.userProducts[data.username].push(entry);
+        
+        const avatar = await getRobloxAvatar(data.id);
+        const embed = new EmbedBuilder()
+          .setColor(0x00ff88)
+          .setAuthor({ name: HEADER })
+          .setThumbnail(avatar)
+          .setTitle('✅ ' + data.username)
+          .setDescription(`**Display:** ${data.displayName}\n**Producto:** ${entry}`)
+          .setFooter({ text: FOOTER });
+        
+        await interaction.channel.send({ embeds: [embed] });
+        
+        const row = new ActionRowBuilder().addComponents(
+          new ButtonBuilder().setCustomId('open_regalo_form').setLabel('Agregar otro').setStyle(ButtonStyle.Primary).setEmoji('💎'),
+          new ButtonBuilder().setCustomId('continuar_pedido').setLabel('Continuar pedido').setStyle(ButtonStyle.Success).setEmoji('➡️')
+        );
+        
+        return interaction.reply({
+          content: `✅ Agregado: **${data.username}** → ${entry}`,
+          components: [row],
           ephemeral: true
         });
       }
