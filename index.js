@@ -895,6 +895,7 @@ async function crearEmbedPrecio(paisKey, cantidad, tipo) {
 client.on('interactionCreate', async interaction => {
   try {
     if (interaction.isButton()) {
+      console.log('BUTTON CLICKED:', interaction.customId, 'by', interaction.user.id);
       const sesion = sesiones.get(interaction.user.id);
 
       
@@ -965,7 +966,6 @@ client.on('interactionCreate', async interaction => {
         }
         
         if (interaction.customId === 'eliminar_juego') {
-          console.log('eliminar_juego clicked by', interaction.user.id);
           if (!sesion) return interaction.reply({ content: 'No hay sesión activa.', ephemeral: true });
           if (sesion.juegos && sesion.juegos.length) sesion.juegos.pop();
           const row = new ActionRowBuilder().addComponents(
@@ -981,7 +981,6 @@ client.on('interactionCreate', async interaction => {
         }
 
         if (interaction.customId === 'eliminar_producto') {
-          console.log('eliminar_producto clicked by', interaction.user.id);
           if (!sesion) return interaction.reply({ content: 'No hay sesión activa.', ephemeral: true });
           if (sesion.productos && sesion.productos.length) sesion.productos.pop();
           const moreRow = new ActionRowBuilder().addComponents(
@@ -997,7 +996,6 @@ client.on('interactionCreate', async interaction => {
         }
 
         if (interaction.customId === 'continuar_a_usuarios') {
-          console.log('continuar_a_usuarios clicked by', interaction.user.id);
           try {
             const userRow = new ActionRowBuilder().addComponents(
               new ButtonBuilder().setCustomId('user_add').setLabel('Agregar usuario').setStyle(ButtonStyle.Success).setEmoji('👤'),
