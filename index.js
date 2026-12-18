@@ -949,23 +949,7 @@ client.on('interactionCreate', async interaction => {
         }
       }
 
-      if (interaction.customId.startsWith('user_')) {
-        if (!sesion) return interaction.reply({ content: 'Usá !pagocon primero.', ephemeral: true });
-
-        if (interaction.customId === 'user_add') {
-          const modal = new ModalBuilder().setCustomId('modal_add_user').setTitle('Usuario de Roblox');
-          const input = new TextInputBuilder().setCustomId('username_input').setLabel('Usuario Roblox').setStyle(TextInputStyle.Short).setPlaceholder('pepeelpollo').setRequired(true);
-          modal.addComponents(new ActionRowBuilder().addComponents(input));
-          return await interaction.showModal(modal);
-        }
-        if (interaction.customId === 'user_add_multi') {
-          const modal = new ModalBuilder().setCustomId('modal_add_multi').setTitle('Varios usuarios');
-          const input = new TextInputBuilder().setCustomId('usernames_input').setLabel('Usuarios').setStyle(TextInputStyle.Paragraph).setPlaceholder('usuario (cantidad)\nusuario (cantidad)\nusuario (cantidad)').setRequired(true);
-          modal.addComponents(new ActionRowBuilder().addComponents(input));
-          return await interaction.showModal(modal);
-        }
-        
-        if (interaction.customId === 'eliminar_juego') {
+      if (interaction.customId === 'eliminar_juego') {
           console.log('eliminar_juego clicked');
           try {
             if (!sesion) return interaction.reply({ content: 'No hay sesión activa.', ephemeral: true });
@@ -987,8 +971,7 @@ client.on('interactionCreate', async interaction => {
           return;
         }
 
-
-        if (interaction.customId === 'eliminar_producto') {
+if (interaction.customId === 'eliminar_producto') {
           console.log('eliminar_producto clicked');
           try {
             if (!sesion) return interaction.reply({ content: 'No hay sesión activa.', ephemeral: true });
@@ -1009,6 +992,27 @@ client.on('interactionCreate', async interaction => {
           }
           return;
         }
+
+        if (interaction.customId.startsWith('user_')) {
+        if (!sesion) return interaction.reply({ content: 'Usá !pagocon primero.', ephemeral: true });
+
+        if (interaction.customId === 'user_add') {
+          const modal = new ModalBuilder().setCustomId('modal_add_user').setTitle('Usuario de Roblox');
+          const input = new TextInputBuilder().setCustomId('username_input').setLabel('Usuario Roblox').setStyle(TextInputStyle.Short).setPlaceholder('pepeelpollo').setRequired(true);
+          modal.addComponents(new ActionRowBuilder().addComponents(input));
+          return await interaction.showModal(modal);
+        }
+        if (interaction.customId === 'user_add_multi') {
+          const modal = new ModalBuilder().setCustomId('modal_add_multi').setTitle('Varios usuarios');
+          const input = new TextInputBuilder().setCustomId('usernames_input').setLabel('Usuarios').setStyle(TextInputStyle.Paragraph).setPlaceholder('usuario (cantidad)\nusuario (cantidad)\nusuario (cantidad)').setRequired(true);
+          modal.addComponents(new ActionRowBuilder().addComponents(input));
+          return await interaction.showModal(modal);
+        }
+        
+        
+
+
+        
 
 
         if (interaction.customId === 'continuar_a_usuarios') {
