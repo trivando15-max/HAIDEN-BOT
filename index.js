@@ -1408,6 +1408,7 @@ if (interaction.customId === 'eliminar_producto') {
       }
 
       if (interaction.customId === 'modal_add_multi') {
+        await interaction.deferReply();
         const text = interaction.fields.getTextInputValue('usernames_input');
         if (!sesion.usuarios) sesion.usuarios = [];
         if (!sesion.userProducts) sesion.userProducts = {};
@@ -1447,7 +1448,7 @@ if (interaction.customId === 'eliminar_producto') {
         }
 
         if (addedData.length === 0) {
-          return interaction.reply({ content: '❌ No se encontró ningún usuario válido.', ephemeral: true });
+          return interaction.editReply({ content: '❌ No se encontró ningún usuario válido.' });
         }
 
         // Public message per user
@@ -1475,7 +1476,7 @@ if (interaction.customId === 'eliminar_producto') {
           new ButtonBuilder().setCustomId('user_remove').setLabel('Quitar último').setStyle(ButtonStyle.Danger)
         );
 
-        return interaction.reply({
+        return interaction.editReply({
           content: '✅ Agregados: ' + addedData.map(d => d.username).join(', '),
           components: [row]
         });
