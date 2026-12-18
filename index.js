@@ -1172,7 +1172,7 @@ if (interaction.customId === 'eliminar_producto') {
           });
         }
         return interaction.update({
-          content: EMOJI_VERI + ' Producto: **' + producto.nombre + '**\n\nAgregá los usuarios en formato: **usuario(robux)**\nEjemplo: usuario (cantidad)',
+          content: EMOJI_VERI + ' Producto: **' + producto.nombre + '**\n\nAgregá los usuarios en formato: **usuario (robux)**\nEjemplo: usuario (cantidad)',
           components: [userRow]
         });
       }
