@@ -1477,8 +1477,7 @@ if (interaction.customId === 'eliminar_producto') {
 
         return interaction.reply({
           content: '✅ Agregados: ' + addedData.map(d => d.username).join(', '),
-          components: [row],
-          ephemeral: true
+          components: [row]
         });
       }
       return;
