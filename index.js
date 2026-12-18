@@ -1054,7 +1054,7 @@ if (interaction.customId === 'eliminar_producto') {
         }
         if (interaction.customId === 'user_add_multi') {
           const modal = new ModalBuilder().setCustomId('modal_add_multi').setTitle('Varios usuarios');
-          const input = new TextInputBuilder().setCustomId('usernames_input').setLabel('Usuarios').setStyle(TextInputStyle.Paragraph).setPlaceholder(sesion.metodo === 'Regalo' ? 'usuario (nombre del producto)\nusuario (nombre del producto)' : 'usuario (cantidad)\nusuario (cantidad)\nusuario (cantidad)').setRequired(true);
+          const input = new TextInputBuilder().setCustomId('usernames_input').setLabel('Usuarios').setStyle(TextInputStyle.Paragraph).setPlaceholder(sesion.producto === 'regalo' ? 'usuario (nombre del producto)\nusuario (nombre del producto)' : 'usuario (cantidad)\nusuario (cantidad)\nusuario (cantidad)').setRequired(true);
           modal.addComponents(new ActionRowBuilder().addComponents(input));
           return await interaction.showModal(modal);
         }
