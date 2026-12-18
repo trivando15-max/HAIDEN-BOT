@@ -270,11 +270,14 @@ async function calcularPrecio(paisKey, cantidad, producto, tipo = 'producto_a_di
     if (tipo === 'producto_a_dinero') {
       precioBase = cantidad >= 30000 ? 6 : 6.5;
     } else {
-      // dinero_a_producto: estimate the robux amount to determine rate
-      const tasa = await getTasa(paisKey);
-      const usdt = pais.moneda === 'USDT' ? cantidad : (tasa ? cantidad / tasa : cantidad);
-      const robuxEstimado = (usdt / 6.5) * 1000;
-      precioBase = robuxEstimado >= 30000 ? 6 : 6.5;
+      // dinero_a_producto: for USDT estimate directly, for others use 6.5 as base
+      if (pais.moneda === 'USDT') {
+        const robuxEstimado = (cantidad / 6.5) * 1000;
+        precioBase = robuxEstimado >= 30000 ? 6 : 6.5;
+      } else {
+        // For other currencies, use 6.5 as base (discount applied if result >= 30000)
+        precioBase = 6.5;
+      }
     }
   } else {
     precioBase = getPrecioBase(producto, cantidad);
