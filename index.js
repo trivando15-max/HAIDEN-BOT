@@ -1394,7 +1394,9 @@ if (interaction.customId === 'eliminar_producto') {
           .setAuthor({ name: HEADER })
           .setThumbnail(avatar)
           .setTitle('✅ Usuario agregado')
-          .setDescription(`**Username:** ${data.username}\n**Display:** ${data.displayName}\n\n**Productos:**\n${(sesion.userProducts?.[data.username] || []).map(p => `• ${p}`).join('\n') || 'Ninguno'}`)
+          .setDescription(sesion.producto === 'regalo' 
+            ? `**Username:** ${data.username}\n**Display:** ${data.displayName}\n\n**Productos:**\n${(sesion.userProducts?.[data.username] || []).map(p => `• ${p}`).join('\n') || 'Ninguno'}`
+            : `**Username:** ${data.username}\n**Display:** ${data.displayName}\n**Robux:** ${(sesion.cantidades?.[data.username] || 0).toLocaleString()}`)
           .setFooter({ text: FOOTER });
         const row = new ActionRowBuilder().addComponents(
           new ButtonBuilder().setCustomId('continuar_pedido').setLabel('Continuar pedido').setStyle(ButtonStyle.Success).setEmoji('➡️'),
@@ -1457,7 +1459,9 @@ if (interaction.customId === 'eliminar_producto') {
               .setAuthor({ name: HEADER })
               .setThumbnail(avatar)
               .setTitle('✅ ' + d.username)
-              .setDescription('**Display Name:** ' + (d.displayName || d.username) + '\n**Producto:** ' + (d.producto || sesion.userProducts?.[d.username]?.join(', ') || 'N/A'))
+              .setDescription(sesion.producto === 'regalo'
+              ? '**Display Name:** ' + (d.displayName || d.username) + '\n**Producto:** ' + (d.producto || sesion.userProducts?.[d.username]?.join(', ') || 'N/A')
+              : '**Display Name:** ' + (d.displayName || d.username) + '\n**Robux:** ' + (d.cant || sesion.cantidades?.[d.username] || 0).toLocaleString())
               .setFooter({ text: FOOTER });
             await interaction.channel.send({ embeds: [embed] });
           } catch (err) {
