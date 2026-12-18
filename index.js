@@ -1344,6 +1344,7 @@ if (interaction.customId === 'eliminar_producto') {
         
         const row = new ActionRowBuilder().addComponents(
           new ButtonBuilder().setCustomId('open_regalo_form').setLabel('Agregar otro').setStyle(ButtonStyle.Primary).setEmoji('💎'),
+          new ButtonBuilder().setCustomId('eliminar_ultimo_regalo').setLabel('Eliminar último').setStyle(ButtonStyle.Danger),
           new ButtonBuilder().setCustomId('continuar_pedido').setLabel('Continuar pedido').setStyle(ButtonStyle.Success).setEmoji('➡️')
         );
         
@@ -1352,6 +1353,16 @@ if (interaction.customId === 'eliminar_producto') {
           components: [row],
           ephemeral: true
         });
+      }
+
+      
+      if (interaction.customId === 'eliminar_ultimo_regalo') {
+        if (sesion.usuarios && sesion.usuarios.length) {
+          const last = sesion.usuarios.pop();
+          if (sesion.userProducts && sesion.userProducts[last]) delete sesion.userProducts[last];
+          if (sesion.productos && sesion.productos.length) sesion.productos.pop();
+        }
+        return interaction.reply({ content: '✅ Último eliminado.', ephemeral: true });
       }
 
       if (interaction.customId === 'modal_add_user') {
