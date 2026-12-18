@@ -993,6 +993,26 @@ if (interaction.customId === 'eliminar_producto') {
           return;
         }
 
+        if (interaction.customId === 'continuar_a_usuarios') {
+          try {
+            const userRow = new ActionRowBuilder().addComponents(
+              new ButtonBuilder().setCustomId('user_add').setLabel('Agregar usuario').setStyle(ButtonStyle.Success).setEmoji('👤'),
+              new ButtonBuilder().setCustomId('user_add_multi').setLabel('Agregar varios').setStyle(ButtonStyle.Primary).setEmoji('👥')
+            );
+            await interaction.reply({
+              content: `Ahora agregá los usuarios **uno debajo del otro**:\n**usuario (nombre del producto)**\n**usuario (nombre del producto)**`,
+              components: [userRow],
+              ephemeral: true
+            });
+          } catch (e) {
+            console.error('continuar_a_usuarios error:', e);
+            if (!interaction.replied && !interaction.deferred) {
+              await interaction.reply({ content: '✅ Continuá agregando usuarios.', ephemeral: true }).catch(() => {});
+            }
+          }
+          return;
+        }
+
         if (interaction.customId.startsWith('user_')) {
         if (!sesion) return interaction.reply({ content: 'Usá !pagocon primero.', ephemeral: true });
 
@@ -1015,25 +1035,7 @@ if (interaction.customId === 'eliminar_producto') {
         
 
 
-        if (interaction.customId === 'continuar_a_usuarios') {
-          try {
-            const userRow = new ActionRowBuilder().addComponents(
-              new ButtonBuilder().setCustomId('user_add').setLabel('Agregar usuario').setStyle(ButtonStyle.Success).setEmoji('👤'),
-              new ButtonBuilder().setCustomId('user_add_multi').setLabel('Agregar varios').setStyle(ButtonStyle.Primary).setEmoji('👥')
-            );
-            await interaction.reply({
-              content: `Ahora agregá los usuarios **uno debajo del otro**:\n**usuario (nombre del producto)**\n**usuario (nombre del producto)**`,
-              components: [userRow],
-              ephemeral: true
-            });
-          } catch (e) {
-            console.error('continuar_a_usuarios error:', e);
-            if (!interaction.replied && !interaction.deferred) {
-              await interaction.reply({ content: '✅ Continuá agregando usuarios.', ephemeral: true }).catch(() => {});
-            }
-          }
-          return;
-        }
+        
 
         if (interaction.customId === 'add_otro_pase') {
           // Allow adding another gamepass for the same user
