@@ -922,6 +922,25 @@ client.on('interactionCreate', async interaction => {
       }
 
       if (interaction.customId === 'open_gamepass_modal') {
+        const sesion = sesiones.get(interaction.user.id);
+        if (sesion?.producto === 'regalo') {
+          const modal = new ModalBuilder().setCustomId('modal_regalo').setTitle('Producto + Juego');
+          const prodInput = new TextInputBuilder()
+            .setCustomId('producto_input')
+            .setLabel('Producto con precio')
+            .setStyle(TextInputStyle.Short)
+            .setPlaceholder('Fruta Dragon (5000)')
+            .setRequired(true);
+          const gameInput = new TextInputBuilder()
+            .setCustomId('juego_input')
+            .setLabel('Juego de origen')
+            .setStyle(TextInputStyle.Short)
+            .setPlaceholder('Blox Fruits')
+            .setRequired(true);
+          modal.addComponents(new ActionRowBuilder().addComponents(prodInput));
+          modal.addComponents(new ActionRowBuilder().addComponents(gameInput));
+          return await interaction.showModal(modal);
+        }
         const modal = new ModalBuilder().setCustomId('modal_gamepass').setTitle('Gamepass / Producto');
         const input = new TextInputBuilder()
           .setCustomId('gamepass_input')
@@ -1242,6 +1261,28 @@ if (interaction.customId === 'eliminar_producto') {
         });
       }
 
+      
+      if (interaction.customId === 'modal_regalo') {
+        const producto = interaction.fields.getTextInputValue('producto_input').trim();
+        const juego = interaction.fields.getTextInputValue('juego_input').trim();
+        if (!producto || !juego) return interaction.reply({ content: 'Completá ambos campos.', ephemeral: true });
+        if (!sesion.productos) sesion.productos = [];
+        if (!sesion.juegos) sesion.juegos = [];
+        const entry = `${producto} - ${juego}`;
+        sesion.productos.push(entry);
+        if (!sesion.juegos.includes(juego)) sesion.juegos.push(juego);
+        const moreRow = new ActionRowBuilder().addComponents(
+          new ButtonBuilder().setCustomId('open_gamepass_modal').setLabel('Agregar otro').setStyle(ButtonStyle.Primary).setEmoji('💎'),
+          new ButtonBuilder().setCustomId('eliminar_producto').setLabel('Eliminar último').setStyle(ButtonStyle.Danger),
+          new ButtonBuilder().setCustomId('continuar_a_usuarios').setLabel('Continuar a usuarios').setStyle(ButtonStyle.Success)
+        );
+        return interaction.reply({
+          content: `✅ Agregado: **${producto}** de **${juego}**\n\nProductos actuales:\n${sesion.productos.map(p => `• ${p}`).join('\n')}`,
+          components: [moreRow],
+          ephemeral: true
+        });
+      }
+
       if (interaction.customId === 'modal_add_user') {
         let raw = interaction.fields.getTextInputValue('username_input').trim();
         let u = raw;
@@ -1270,7 +1311,7 @@ if (interaction.customId === 'eliminar_producto') {
           .setAuthor({ name: HEADER })
           .setThumbnail(avatar)
           .setTitle('✅ Usuario agregado')
-          .setDescription(`**Username:** ${data.username}\n**Display:** ${data.displayName}\n\n**Lista:**\n${sesion.usuarios.map(u => `• ${u}${sesion.producto === 'regalo' ? ` (${sesion.productoNombre || ''})` : ` (${(sesion.cantidades?.[u] || 0).toLocaleString()})`}`).join('\n')}`)
+          .setDescription(`**Username:** ${data.username}\n**Display:** ${data.displayName}\n\n**Productos:**\n${(sesion.userProducts?.[data.username] || []).map(p => `• ${p}`).join('\n') || 'Ninguno'}`)
           .setFooter({ text: FOOTER });
         const row = new ActionRowBuilder().addComponents(
           new ButtonBuilder().setCustomId('continuar_pedido').setLabel('Continuar pedido').setStyle(ButtonStyle.Success).setEmoji('➡️'),
