@@ -964,7 +964,6 @@ client.on('interactionCreate', async interaction => {
           return await interaction.showModal(modal);
         }
         
-        
         if (interaction.customId === 'eliminar_juego') {
           if (!sesion) return interaction.reply({ content: 'No hay sesión activa.', ephemeral: true });
           if (sesion.juegos && sesion.juegos.length) sesion.juegos.pop();
