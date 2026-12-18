@@ -381,12 +381,17 @@ function crearBotonesProductos() {
 }
 
 async function finalizarCompra(channel, userId, sesion) {
-  // For Regalo, try to extract Robux amount from the product name if not set
+  // For Regalo, calculate total from products * users
   if (sesion.producto === 'regalo') {
-    if (!sesion.cantidad || sesion.cantidad === 0) {
-      const match = (sesion.productoNombre || '').match(/\((\d+)\)/);
-      if (match) sesion.cantidad = parseInt(match[1]);
+    let total = 0;
+    if (sesion.productos && sesion.productos.length) {
+      for (const p of sesion.productos) {
+        const m = p.match(/\((\d+)\)/);
+        if (m) total += parseInt(m[1]);
+      }
     }
+    const numUsers = (sesion.usuarios || []).length || 1;
+    sesion.cantidad = total * numUsers;
     if (!sesion.cantidad) sesion.cantidad = 0;
   }
   const precio = await calcularPrecio(sesion.pais, sesion.cantidad || 0, sesion.producto);
@@ -1013,29 +1018,18 @@ if (interaction.customId === 'eliminar_producto') {
           return;
         }
 
-        if (interaction.customId.startsWith('user_')) {
-        if (!sesion) return interaction.reply({ content: 'Usá !pagocon primero.', ephemeral: true });
-
-        if (interaction.customId === 'user_add') {
-          const modal = new ModalBuilder().setCustomId('modal_add_user').setTitle('Usuario de Roblox');
-          const input = new TextInputBuilder().setCustomId('username_input').setLabel('Usuario Roblox').setStyle(TextInputStyle.Short).setPlaceholder('pepeelpollo').setRequired(true);
-          modal.addComponents(new ActionRowBuilder().addComponents(input));
-          return await interaction.showModal(modal);
+        if (interaction.customId === 'add_otro_juego') {
+          // Restart from game selection
+          sesion.paso = 'juego';
+          const row = new ActionRowBuilder().addComponents(
+            new ButtonBuilder().setCustomId('open_juego_modal').setLabel('Escribir nombre del juego').setStyle(ButtonStyle.Primary).setEmoji('🎮')
+          );
+          return interaction.reply({
+            content: 'Escribí el nombre del nuevo juego:',
+            components: [row],
+            ephemeral: true
+          });
         }
-        if (interaction.customId === 'user_add_multi') {
-          const modal = new ModalBuilder().setCustomId('modal_add_multi').setTitle('Varios usuarios');
-          const input = new TextInputBuilder().setCustomId('usernames_input').setLabel('Usuarios').setStyle(TextInputStyle.Paragraph).setPlaceholder('usuario (cantidad)\nusuario (cantidad)\nusuario (cantidad)').setRequired(true);
-          modal.addComponents(new ActionRowBuilder().addComponents(input));
-          return await interaction.showModal(modal);
-        }
-        
-        
-
-
-        
-
-
-        
 
         if (interaction.customId === 'add_otro_pase') {
           // Allow adding another gamepass for the same user
@@ -1049,18 +1043,31 @@ if (interaction.customId === 'eliminar_producto') {
           return await interaction.showModal(modal);
         }
 
-        if (interaction.customId === 'add_otro_juego') {
-          // Restart from game selection
-          sesion.paso = 'juego';
-          const row = new ActionRowBuilder().addComponents(
-            new ButtonBuilder().setCustomId('open_juego_modal').setLabel('Escribir nombre del juego').setStyle(ButtonStyle.Primary).setEmoji('🎮')
-          );
-          return interaction.reply({
-            content: 'Escribí el nombre del nuevo juego:',
-            components: [row],
-            ephemeral: true
-          });
+        if (interaction.customId.startsWith('user_')) {
+        if (!sesion) return interaction.reply({ content: 'Usá !pagocon primero.', ephemeral: true });
+
+        if (interaction.customId === 'user_add') {
+          const modal = new ModalBuilder().setCustomId('modal_add_user').setTitle('Usuario de Roblox');
+          const input = new TextInputBuilder().setCustomId('username_input').setLabel('Usuario Roblox').setStyle(TextInputStyle.Short).setPlaceholder('pepeelpollo').setRequired(true);
+          modal.addComponents(new ActionRowBuilder().addComponents(input));
+          return await interaction.showModal(modal);
         }
+        if (interaction.customId === 'user_add_multi') {
+          const modal = new ModalBuilder().setCustomId('modal_add_multi').setTitle('Varios usuarios');
+          const input = new TextInputBuilder().setCustomId('usernames_input').setLabel('Usuarios').setStyle(TextInputStyle.Paragraph).setPlaceholder(sesion.metodo === 'Regalo' ? 'usuario (nombre del producto)\nusuario (nombre del producto)' : 'usuario (cantidad)\nusuario (cantidad)\nusuario (cantidad)').setRequired(true);
+          modal.addComponents(new ActionRowBuilder().addComponents(input));
+          return await interaction.showModal(modal);
+        }
+        
+        
+
+
+        
+
+
+        
+
+
 
         if (interaction.customId === 'user_remove') {
           if (!sesion.usuarios?.length) return interaction.reply({ content: 'No hay usuarios.', ephemeral: true });
