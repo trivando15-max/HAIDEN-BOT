@@ -964,6 +964,20 @@ client.on('interactionCreate', async interaction => {
           return await interaction.showModal(modal);
         }
         
+        if (interaction.customId === 'eliminar_producto') {
+          if (sesion.productos && sesion.productos.length) sesion.productos.pop();
+          const moreRow = new ActionRowBuilder().addComponents(
+            new ButtonBuilder().setCustomId('open_gamepass_modal').setLabel('Agregar otro producto').setStyle(ButtonStyle.Primary).setEmoji('💎'),
+            new ButtonBuilder().setCustomId('eliminar_producto').setLabel('Eliminar último').setStyle(ButtonStyle.Danger),
+            new ButtonBuilder().setCustomId('continuar_a_usuarios').setLabel('Continuar a usuarios').setStyle(ButtonStyle.Success)
+          );
+          return interaction.reply({
+            content: `Productos actuales:\n${(sesion.productos||[]).map(p => `• ${p}`).join('\n') || 'Ninguno'}`,
+            components: [moreRow],
+            ephemeral: true
+          });
+        }
+
         if (interaction.customId === 'continuar_a_usuarios') {
           try {
             const userRow = new ActionRowBuilder().addComponents(
@@ -1165,6 +1179,7 @@ client.on('interactionCreate', async interaction => {
         );
         const moreRow = new ActionRowBuilder().addComponents(
           new ButtonBuilder().setCustomId('open_gamepass_modal').setLabel('Agregar otro producto').setStyle(ButtonStyle.Primary).setEmoji('💎'),
+          new ButtonBuilder().setCustomId('eliminar_producto').setLabel('Eliminar último').setStyle(ButtonStyle.Danger),
           new ButtonBuilder().setCustomId('continuar_a_usuarios').setLabel('Continuar a usuarios').setStyle(ButtonStyle.Success)
         );
         return interaction.reply({
