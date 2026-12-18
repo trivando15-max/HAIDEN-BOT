@@ -1179,31 +1179,7 @@ if (interaction.customId === 'eliminar_producto') {
       return;
     }
 
-    if (interaction.customId === 'open_regalo_form') {
-        const modal = new ModalBuilder().setCustomId('modal_regalo_completo').setTitle('Producto de Regalo');
-        const gameInput = new TextInputBuilder()
-          .setCustomId('juego_input')
-          .setLabel('Juego de origen')
-          .setStyle(TextInputStyle.Short)
-          .setPlaceholder('Blox Fruits')
-          .setRequired(true);
-        const prodInput = new TextInputBuilder()
-          .setCustomId('producto_input')
-          .setLabel('Producto/Pase con precio')
-          .setStyle(TextInputStyle.Short)
-          .setPlaceholder('Fruta Dragon (5000)')
-          .setRequired(true);
-        const userInput = new TextInputBuilder()
-          .setCustomId('usuario_input')
-          .setLabel('Usuario de Roblox')
-          .setStyle(TextInputStyle.Short)
-          .setPlaceholder('SoyUnBotPor')
-          .setRequired(true);
-        modal.addComponents(new ActionRowBuilder().addComponents(gameInput));
-        modal.addComponents(new ActionRowBuilder().addComponents(prodInput));
-        modal.addComponents(new ActionRowBuilder().addComponents(userInput));
-        return await interaction.showModal(modal);
-      }
+    
 
     if (interaction.isModalSubmit()) {
       const sesion = sesiones.get(interaction.user.id);
