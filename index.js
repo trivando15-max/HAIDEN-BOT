@@ -1324,24 +1324,42 @@ if (interaction.customId === 'eliminar_producto') {
 
       if (interaction.customId === 'modal_add_multi') {
         const text = interaction.fields.getTextInputValue('usernames_input');
-        // Acepta: usuario(800) o usuario (800)
-        const matches = [...text.matchAll(/([a-zA-Z0-9_]+)\s*\(\s*(\d+)\s*\)/g)];
         if (!sesion.usuarios) sesion.usuarios = [];
-        if (!sesion.cantidades) sesion.cantidades = {};
+        if (!sesion.userProducts) sesion.userProducts = {};
         const addedData = [];
-        let total = 0;
-        for (const m of matches) {
-          const username = m[1];
-          const cant = parseInt(m[2]);
-          const d = await getRobloxUserData(username);
-          if (d && !sesion.usuarios.includes(d.username)) {
-            sesion.usuarios.push(d.username);
-            sesion.cantidades[d.username] = cant;
-            addedData.push({ ...d, cant });
-            total += cant;
+        
+        if (sesion.producto === 'regalo') {
+          // Formato: usuario (nombre del producto)
+          const matches = [...text.matchAll(/([a-zA-Z0-9_]+)\s*\(\s*([^)]+)\s*\)/g)];
+          for (const m of matches) {
+            const username = m[1];
+            const producto = m[2].trim();
+            const d = await getRobloxUserData(username);
+            if (d && !sesion.usuarios.includes(d.username)) {
+              sesion.usuarios.push(d.username);
+              if (!sesion.userProducts[d.username]) sesion.userProducts[d.username] = [];
+              sesion.userProducts[d.username].push(producto);
+              addedData.push({ ...d, producto });
+            }
           }
+        } else {
+          // Formato: usuario (cantidad)
+          const matches = [...text.matchAll(/([a-zA-Z0-9_]+)\s*\(\s*(\d+)\s*\)/g)];
+          if (!sesion.cantidades) sesion.cantidades = {};
+          let total = 0;
+          for (const m of matches) {
+            const username = m[1];
+            const cant = parseInt(m[2]);
+            const d = await getRobloxUserData(username);
+            if (d && !sesion.usuarios.includes(d.username)) {
+              sesion.usuarios.push(d.username);
+              sesion.cantidades[d.username] = cant;
+              addedData.push({ ...d, cant });
+              total += cant;
+            }
+          }
+          sesion.cantidad = (sesion.cantidad || 0) + total;
         }
-        sesion.cantidad = (sesion.cantidad || 0) + total;
 
         if (addedData.length === 0) {
           return interaction.reply({ content: '❌ No se encontró ningún usuario válido.', ephemeral: true });
