@@ -381,17 +381,18 @@ function crearBotonesProductos() {
 }
 
 async function finalizarCompra(channel, userId, sesion) {
-  // For Regalo, calculate total from products * users
+  // For Regalo, calculate total from user-product assignments
   if (sesion.producto === 'regalo') {
     let total = 0;
-    if (sesion.productos && sesion.productos.length) {
-      for (const p of sesion.productos) {
-        const m = p.match(/\((\d+)\)/);
-        if (m) total += parseInt(m[1]);
+    if (sesion.userProducts) {
+      for (const [user, prods] of Object.entries(sesion.userProducts)) {
+        for (const p of prods) {
+          const m = p.match(/\((\d+)\)/);
+          if (m) total += parseInt(m[1]);
+        }
       }
     }
-    const numUsers = (sesion.usuarios || []).length || 1;
-    sesion.cantidad = total * numUsers;
+    sesion.cantidad = total;
     if (!sesion.cantidad) sesion.cantidad = 0;
   }
   const precio = await calcularPrecio(sesion.pais, sesion.cantidad || 0, sesion.producto);
@@ -445,7 +446,9 @@ async function finalizarCompra(channel, userId, sesion) {
   const resumen = 
     `**📋 RESUMEN DE COMPRA**\n` +
     `Cliente: <@${userId}>\n` +
-    (sesion.usuarios?.length ? `Usuarios Roblox:\n${sesion.usuarios.map(u => `• ${u} ${sesion.producto === 'regalo' ? `(${sesion.productoNombre || ''})` : `(${(sesion.cantidades?.[u] || 0).toLocaleString()})`}`).join('\n')}\n` : '') +
+    (sesion.juegos?.length ? `Juegos:\n${sesion.juegos.map(j => `• ${j}`).join('\n')}\n` : '') +
+    (sesion.productos?.length ? `Productos:\n${sesion.productos.map(p => `• ${p}`).join('\n')}\n` : '') +
+    (sesion.usuarios?.length ? `Usuarios Roblox:\n${sesion.usuarios.map(u => `• ${u} ${sesion.userProducts?.[u] ? `(${sesion.userProducts[u].join(', ')})` : ''}`).join('\n')}\n` : '') +
     `Producto: ${producto.nombre}\n` +
     `Cantidad: ${sesion.cantidad.toLocaleString()} ${sesion.producto === 'pavos' ? 'Pavos' : 'Robux'}\n` +
     (sesion.juego ? `Juego: ${sesion.juego}\n` : '') +
@@ -1248,9 +1251,9 @@ if (interaction.customId === 'eliminar_producto') {
         if (mNum) { u = mNum[1]; cant = parseInt(mNum[2]); }
         else if (mProd && sesion.producto === 'regalo') { 
           u = mProd[1]; 
-          sesion.productoNombre = mProd[2]; 
-          const numMatch = mProd[2].match(/\((\d+)\)/);
-          if (numMatch) sesion.cantidad = parseInt(numMatch[1]);
+          if (!sesion.userProducts) sesion.userProducts = {};
+          if (!sesion.userProducts[u]) sesion.userProducts[u] = [];
+          sesion.userProducts[u].push(mProd[2]);
         }
         const data = await getRobloxUserData(u);
         if (!data) return interaction.reply({ content: '❌ Usuario no encontrado.', ephemeral: true });
