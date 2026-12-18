@@ -448,7 +448,13 @@ async function finalizarCompra(channel, userId, sesion) {
     `Cliente: <@${userId}>\n` +
     (sesion.juegos?.length ? `Juegos:\n${sesion.juegos.map(j => `• ${j}`).join('\n')}\n` : '') +
     (sesion.productos?.length ? `Productos:\n${sesion.productos.map(p => `• ${p}`).join('\n')}\n` : '') +
-    (sesion.usuarios?.length ? `Usuarios Roblox:\n${sesion.usuarios.map(u => `• ${u} ${sesion.userProducts?.[u] ? `(${sesion.userProducts[u].join(', ')})` : ''}`).join('\n')}\n` : '') +
+    (sesion.usuarios?.length ? `Usuarios Roblox:\n${sesion.usuarios.map(u => {
+      const prods = sesion.userProducts?.[u];
+      const cant = sesion.cantidades?.[u];
+      if (prods?.length) return `• ${u} (${prods.join(', ')})`;
+      if (cant) return `• ${u} (${cant.toLocaleString()})`;
+      return `• ${u}`;
+    }).join('\n')}\n` : '') +
     `Producto: ${producto.nombre}\n` +
     `Cantidad: ${sesion.cantidad.toLocaleString()} ${sesion.producto === 'pavos' ? 'Pavos' : 'Robux'}\n` +
     (sesion.juego ? `Juego: ${sesion.juego}\n` : '') +
