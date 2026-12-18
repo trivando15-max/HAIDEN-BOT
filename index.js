@@ -1070,7 +1070,7 @@ if (interaction.customId === 'eliminar_producto') {
 
         if (interaction.customId === 'user_add') {
           const modal = new ModalBuilder().setCustomId('modal_add_user').setTitle('Usuario de Roblox');
-          const input = new TextInputBuilder().setCustomId('username_input').setLabel('Usuario Roblox').setStyle(TextInputStyle.Short).setPlaceholder('pepeelpollo').setRequired(true);
+          const input = new TextInputBuilder().setCustomId('username_input').setLabel('Usuario Roblox').setStyle(TextInputStyle.Short).setPlaceholder(sesion.producto === 'regalo' ? 'usuario (Producto)' : 'pepeelpollo').setRequired(true);
           modal.addComponents(new ActionRowBuilder().addComponents(input));
           return await interaction.showModal(modal);
         }
@@ -1374,7 +1374,7 @@ if (interaction.customId === 'eliminar_producto') {
               .setAuthor({ name: HEADER })
               .setThumbnail(avatar)
               .setTitle('✅ ' + d.username)
-              .setDescription('**Display Name:** ' + (d.displayName || d.username) + '\n**Robux:** ' + ((d.cant || sesion.cantidades?.[d.username] || 0).toLocaleString()))
+              .setDescription('**Display Name:** ' + (d.displayName || d.username) + '\n**Producto:** ' + (d.producto || sesion.userProducts?.[d.username]?.join(', ') || 'N/A'))
               .setFooter({ text: FOOTER });
             await interaction.channel.send({ embeds: [embed] });
           } catch (err) {
