@@ -1115,7 +1115,7 @@ client.on('interactionCreate', async interaction => {
           new ButtonBuilder().setCustomId('open_gamepass_modal').setLabel('Continuar a productos').setStyle(ButtonStyle.Success).setEmoji('💎')
         );
         return interaction.reply({
-          content: `✅ Juego: **${juego}**\n\nAhora escribí el **nombre del Gamepass / Producto** y su precio (ej: VIP Pass - 400 Robux):`,
+          content: `✅ Juego agregado: **${juego}**\n\nJuegos actuales:\n${(sesion.juegos||[]).map(j => `• ${j}`).join('\n')}\n\nPodés agregar más juegos o continuar a los productos.`,
           components: [row],
           ephemeral: true
         });
@@ -1169,6 +1169,7 @@ client.on('interactionCreate', async interaction => {
         );
         const moreRow = new ActionRowBuilder().addComponents(
           new ButtonBuilder().setCustomId('open_gamepass_modal').setLabel('Agregar otro producto').setStyle(ButtonStyle.Primary).setEmoji('💎'),
+          new ButtonBuilder().setCustomId('eliminar_producto').setLabel('Eliminar último').setStyle(ButtonStyle.Danger),
           new ButtonBuilder().setCustomId('continuar_a_usuarios').setLabel('Continuar a usuarios').setStyle(ButtonStyle.Success)
         );
         return interaction.reply({
