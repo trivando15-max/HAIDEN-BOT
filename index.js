@@ -966,6 +966,7 @@ client.on('interactionCreate', async interaction => {
         
         
         if (interaction.customId === 'eliminar_juego') {
+          if (!sesion) return interaction.reply({ content: 'No hay sesión activa.', ephemeral: true });
           if (sesion.juegos && sesion.juegos.length) sesion.juegos.pop();
           const row = new ActionRowBuilder().addComponents(
             new ButtonBuilder().setCustomId('open_juego_modal').setLabel('Agregar otro juego').setStyle(ButtonStyle.Primary).setEmoji('🎮'),
@@ -980,6 +981,7 @@ client.on('interactionCreate', async interaction => {
         }
 
         if (interaction.customId === 'eliminar_producto') {
+          if (!sesion) return interaction.reply({ content: 'No hay sesión activa.', ephemeral: true });
           if (sesion.productos && sesion.productos.length) sesion.productos.pop();
           const moreRow = new ActionRowBuilder().addComponents(
             new ButtonBuilder().setCustomId('open_gamepass_modal').setLabel('Agregar otro producto').setStyle(ButtonStyle.Primary).setEmoji('💎'),
