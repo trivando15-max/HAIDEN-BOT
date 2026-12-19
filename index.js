@@ -30,7 +30,7 @@ const ROLES_COMPRADORES = [
 
 const EMOJI_VERI = '<a:EMOJIVERI:1574998893689577523>';
 const EMOJI_RED = '<a:EMOJIALERTRED:1574998814769680475>';
-const EMOJI_ORANGE = '<a:974062584066109471:1583263766227714058>';
+const EMOJI_ORANGE = '<a:reloj:1583487400070619156>';
 const EMOJI_ROBLOX = '<:Roblox:1518984627593805986>';
 const EMOJI_ROBUX = '<:robux:1476751095991632017>';
 const EMOJI_STAR = '<:star:1477863237252022493>';
@@ -270,14 +270,16 @@ async function calcularPrecio(paisKey, cantidad, producto, tipo = 'producto_a_di
     if (tipo === 'producto_a_dinero') {
       precioBase = cantidad >= 30000 ? 6 : 6.5;
     } else {
-      // dinero_a_producto: for USDT estimate directly, for others use 6.5 as base
-      if (pais.moneda === 'USDT') {
-        const robuxEstimado = (cantidad / 6.5) * 1000;
-        precioBase = robuxEstimado >= 30000 ? 6 : 6.5;
-      } else {
-        // For other currencies, use 6.5 as base (discount applied if result >= 30000)
-        precioBase = 6.5;
+      // dinero_a_producto: estimate with 6.5, then adjust if resulting robux >= 30k
+      let estimadoUSDT = cantidad;
+      if (pais.fiat) {
+        const tasaEst = await getBinanceP2PPrice(pais.fiat).catch(() => null);
+        if (tasaEst) estimadoUSDT = cantidad / tasaEst;
+      } else if (pais.moneda === 'EUR') {
+        estimadoUSDT = cantidad / 0.93;
       }
+      const robuxEstimado = (estimadoUSDT / 6.5) * 1000;
+      precioBase = robuxEstimado >= 30000 ? 6 : 6.5;
     }
   } else {
     precioBase = getPrecioBase(producto, cantidad);
@@ -354,7 +356,18 @@ async function calcularPrecio(paisKey, cantidad, producto, tipo = 'producto_a_di
   }
 
   const total = tipo === 'producto_a_dinero' ? precioLocal : productoCantidad;
-  const tarifa = tipo === 'producto_a_dinero' ? (precioLocal / (cantidad / 1000)) : precioBase;
+  // Tarifa siempre en moneda local por cada 1000 robux
+  let tarifa;
+  if (tipo === 'producto_a_dinero') {
+    tarifa = cantidad > 0 ? (precioLocal / (cantidad / 1000)) : precioBase;
+  } else {
+    // dinero_a_producto: calcular tarifa local real
+    if (productoCantidad > 0) {
+      tarifa = (precioLocal / (productoCantidad / 1000));
+    } else {
+      tarifa = precioBase;
+    }
+  }
   return { precioLocal, moneda, precioUSDT: totalUSDT, productoCantidad, total, tarifa };
 }
 
@@ -1584,6 +1597,11 @@ if (interaction.customId === 'eliminar_producto') {
       const user = interaction.options.getUser('usuario') || interaction.user;
       const data = compradores[user.id] || { robux: 0, dinero: 0, compras: 0 };
       const rol = getRolActual(data.dinero);
+      const next = getNextRole(data.dinero);
+      const barra = next ? createProgressBar(data.dinero, next.min) : '▰'.repeat(10);
+      const progresoText = next 
+        ? barra + '\nFaltan $' + next.needed.toFixed(2) + ' para el siguiente rango'
+        : barra + '\n¡Rango máximo alcanzado!';
       const embed = new EmbedBuilder()
         .setColor(0x00ff88)
         .setAuthor({ name: HEADER })
@@ -1593,7 +1611,8 @@ if (interaction.customId === 'eliminar_producto') {
           EMOJI_STAR + ' **𝐑𝐀𝐍𝐆𝐎**\n' + rol.nombre + '\n\n' +
           EMOJI_ROBUX + ' **𝐑𝐎𝐁𝐔𝐗 𝐂𝐎𝐌𝐏𝐑𝐀𝐃𝐎𝐒**\n' + data.robux.toLocaleString() + '\n\n' +
           EMOJI_MONEY + ' **𝐃𝐈𝐍𝐄𝐑𝐎 𝐆𝐀𝐒𝐓𝐀𝐃𝐎**\n$' + data.dinero.toFixed(2) + '\n\n' +
-          EMOJI_BAGS + ' **𝐂𝐎𝐌𝐏𝐑𝐀𝐒**\n' + data.compras
+          EMOJI_BAGS + ' **𝐂𝐎𝐌𝐏𝐑𝐀𝐒**\n' + data.compras + '\n\n' +
+          EMOJI_FIRE + ' **𝐏𝐑𝐎𝐗𝐈𝐌𝐎 𝐑𝐀𝐍𝐆𝐎**\n' + (next ? getRolActual(next.min).nombre : 'Máximo') + '\n' + progresoText
         )
         .setFooter({ text: FOOTER });
       return interaction.editReply({ embeds: [embed] });
@@ -1675,7 +1694,7 @@ if (interaction.customId === 'eliminar_producto') {
       compradores[cliente.id] = data;
       await saveCompras();
       await asignarRolComprador(interaction.guild, cliente.id, data.dinero);
-      await saveCompraLog(cliente.id, producto, cantidad, precio, referencia, usdtApprox);
+      await saveCompraLog(cliente.id, compra, cantidad, precioStr, referencia, usdtApprox);
 
       const rol = getRolActual(data.dinero);
       const next = getNextRole(data.dinero);
@@ -1718,7 +1737,7 @@ if (interaction.customId === 'eliminar_producto') {
       compradores[cliente.id] = data;
       await saveCompras();
       await asignarRolComprador(interaction.guild, cliente.id, data.dinero);
-      await saveCompraLog(cliente.id, producto, cantidad, precio, referencia, usdtApprox);
+      await saveCompraLog(cliente.id, compra, cantidad, precioStr, referencia, usdtApprox);
 
       const rol = getRolActual(data.dinero);
       const next = getNextRole(data.dinero);
