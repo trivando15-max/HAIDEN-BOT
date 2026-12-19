@@ -30,7 +30,7 @@ const ROLES_COMPRADORES = [
 
 const EMOJI_VERI = '<a:EMOJIVERI:1574998893689577523>';
 const EMOJI_RED = '<a:EMOJIALERTRED:1574998814769680475>';
-const EMOJI_ORANGE = '<a:reloj:1583487400070619156>';
+const EMOJI_ORANGE = '<:reloj:1583487400070619156>';
 const EMOJI_ROBLOX = '<:Roblox:1518984627593805986>';
 const EMOJI_ROBUX = '<:robux:1476751095991632017>';
 const EMOJI_STAR = '<:star:1477863237252022493>';
@@ -41,6 +41,18 @@ const EMOJI_FIRE = '<a:bluefire:1472319351335030998>';
 
 const HEADER = '✵•.¸,✵°✵.｡.✰ ℍ𝕒𝕚𝕕𝕖𝕟 𝕊𝕥𝕠𝕣𝕖 🌙 ✰.｡.✵°✵,¸.•✵´';
 const FOOTER = 'ʜᴀɪᴅᴇɴ ꜱᴛᴏʀᴇ 🌙';
+
+
+const PAY_METHODS = {
+  colombia: ['Nequi'],
+  peru: ['Yape', 'BCP', 'Plin'],
+  argentina: null, // all
+  venezuela: ['PagoMovil'],
+  nicaragua: ['BancoLAFISE'],
+  panama: ['Yappy'],
+  ecuador: ['BancoGuayaquil'],
+  chile: ['BancoFalabella', 'BancoEstado']
+};
 
 const GROUPS = [
   { id: 35619576, name: "ANIME UGC'S CREATOR", requiredDays: 15, url: "https://www.roblox.com/groups/35619576" },
@@ -235,14 +247,39 @@ async function getMembership(groupId, userId) {
   } catch { return null; }
 }
 
-async function getBinanceP2PPrice(fiat) {
+async function getBinanceP2PPrice(fiat, payTypes = null) {
   try {
-    const res = await axios.get('https://www.binance.com/bapi/c2c/v1/public/c2c/agent/quote-price', {
-      params: { fiat, asset: 'USDT', tradeType: 'BUY' }, timeout: 8000
+    const body = {
+      fiat,
+      page: 1,
+      rows: 20,
+      tradeType: 'BUY',
+      asset: 'USDT',
+      payTypes: payTypes || [],
+      publisherType: null
+    };
+    const res = await axios.post('https://p2p.binance.com/bapi/c2c/v2/friendly/c2c/adv/search', body, {
+      headers: { 'Content-Type': 'application/json' },
+      timeout: 10000
     });
-    const price = parseFloat(res.data?.data?.price || 0);
+    const ads = res.data?.data || [];
+    // Filter out ads that require verification
+    const valid = ads.filter(ad => {
+      const adv = ad.adv || {};
+      const advr = ad.advertiser || {};
+      // Skip if verification required or user is not verified merchant when we want no verification
+      if (advr.userType === 'user' && advr.monthOrderCount < 5) return false;
+      return true;
+    });
+    if (!valid.length) return null;
+    // Take middle of the list (not cheapest, not most expensive)
+    const mid = Math.floor(valid.length / 2);
+    const price = parseFloat(valid[mid]?.adv?.price || 0);
     return price ? price * 1.016 : null;
-  } catch { return null; }
+  } catch (e) {
+    console.log('Binance P2P error:', e.message);
+    return null;
+  }
 }
 
 async function getLTCPrice() {
@@ -273,7 +310,7 @@ async function calcularPrecio(paisKey, cantidad, producto, tipo = 'producto_a_di
       // dinero_a_producto: estimate with 6.5, then adjust if resulting robux >= 30k
       let estimadoUSDT = cantidad;
       if (pais.fiat) {
-        const tasaEst = await getBinanceP2PPrice(pais.fiat).catch(() => null);
+        const tasaEst = await getBinanceP2PPrice(pais.fiat, PAY_METHODS[paisKey]).catch(() => null);
         if (tasaEst) estimadoUSDT = cantidad / tasaEst;
       } else if (pais.moneda === 'EUR') {
         estimadoUSDT = cantidad / 0.93;
@@ -316,7 +353,7 @@ async function calcularPrecio(paisKey, cantidad, producto, tipo = 'producto_a_di
       precioLocal = totalUSDT / ltcPrice;
       moneda = 'LTC';
     } else if (pais.fiat) {
-      const tasa = await getBinanceP2PPrice(pais.fiat);
+      const tasa = await getBinanceP2PPrice(pais.fiat, PAY_METHODS[paisKey]);
       if (tasa) precioLocal = totalUSDT * tasa;
     } else if (pais.moneda === 'EUR') {
       precioLocal = totalUSDT * 0.93;
@@ -324,7 +361,7 @@ async function calcularPrecio(paisKey, cantidad, producto, tipo = 'producto_a_di
   } else {
     let dineroUSDT = cantidad;
     if (pais.fiat) {
-      const tasa = await getBinanceP2PPrice(pais.fiat);
+      const tasa = await getBinanceP2PPrice(pais.fiat, PAY_METHODS[paisKey]);
       if (tasa) dineroUSDT = cantidad / tasa;
     } else if (pais.moneda === 'EUR') {
       dineroUSDT = cantidad / 0.93;
