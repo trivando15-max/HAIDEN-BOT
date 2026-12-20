@@ -1119,13 +1119,13 @@ if (interaction.customId === 'eliminar_producto') {
 
         if (interaction.customId === 'user_add') {
           const modal = new ModalBuilder().setCustomId('modal_add_user').setTitle('Usuario de Roblox');
-          const input = new TextInputBuilder().setCustomId('username_input').setLabel('Usuario Roblox').setStyle(TextInputStyle.Short).setPlaceholder(sesion.producto === 'regalo' ? 'usuario (Producto)' : sesion.producto === 'grupo' ? 'usuario (1000)' : 'pepeelpollo').setRequired(true);
+          const input = new TextInputBuilder().setCustomId('username_input').setLabel('Usuario Roblox').setStyle(TextInputStyle.Short).setPlaceholder(sesion.producto === 'regalo' ? 'usuario (Producto)' : sesion.producto === 'grupo' ? 'usuario (1000)' : sesion.producto === 'pavos' ? 'usuario (Cantidad de pavos)' : 'pepeelpollo').setRequired(true);
           modal.addComponents(new ActionRowBuilder().addComponents(input));
           return await interaction.showModal(modal);
         }
         if (interaction.customId === 'user_add_multi') {
           const modal = new ModalBuilder().setCustomId('modal_add_multi').setTitle('Varios usuarios');
-          const input = new TextInputBuilder().setCustomId('usernames_input').setLabel('Usuarios').setStyle(TextInputStyle.Paragraph).setPlaceholder(sesion.producto === 'regalo' ? 'usuario (nombre del producto)\nusuario (nombre del producto)' : 'usuario (cantidad)\nusuario (cantidad)\nusuario (cantidad)').setRequired(true);
+          const input = new TextInputBuilder().setCustomId('usernames_input').setLabel('Usuarios').setStyle(TextInputStyle.Paragraph).setPlaceholder(sesion.producto === 'regalo' ? 'usuario (nombre del producto)\nusuario (nombre del producto)' : sesion.producto === 'pavos' ? 'usuario (Cantidad de pavos)\nusuario (Cantidad de pavos)' : 'usuario (cantidad)\nusuario (cantidad)\nusuario (cantidad)').setRequired(true);
           modal.addComponents(new ActionRowBuilder().addComponents(input));
           return await interaction.showModal(modal);
         }
@@ -1220,8 +1220,10 @@ if (interaction.customId === 'eliminar_producto') {
             components: [row]
           });
         }
+        const formato = prod === 'pavos' ? 'usuario (pavos)' : 'usuario (robux)';
+        const ejemplo = prod === 'pavos' ? 'usuario (Cantidad de pavos)' : 'usuario (cantidad)';
         return interaction.update({
-          content: EMOJI_VERI + ' Producto: **' + producto.nombre + '**\n\nAgregá los usuarios en formato: **usuario (robux)**\nEjemplo: usuario (cantidad)',
+          content: EMOJI_VERI + ' Producto: **' + producto.nombre + '**\n\nAgregá los usuarios en formato: **' + formato + '**\nEjemplo: ' + ejemplo,
           components: [userRow]
         });
       }
