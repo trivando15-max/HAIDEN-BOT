@@ -1118,14 +1118,18 @@ if (interaction.customId === 'eliminar_producto') {
         if (!sesion) return interaction.reply({ content: 'Usá !pagocon primero.', ephemeral: true });
 
         if (interaction.customId === 'user_add') {
-          const modal = new ModalBuilder().setCustomId('modal_add_user').setTitle('Usuario de Roblox');
-          const input = new TextInputBuilder().setCustomId('username_input').setLabel('Usuario Roblox').setStyle(TextInputStyle.Short).setPlaceholder(sesion.producto === 'regalo' ? 'usuario (Producto)' : sesion.producto === 'grupo' ? 'usuario (1000)' : sesion.producto === 'pavos' ? 'usuario (Cantidad de pavos)' : 'pepeelpollo').setRequired(true);
+          const modalTitle = sesion.producto === 'pavos' ? 'Usuario de Fortnite' : 'Usuario de Roblox';
+          const modalLabel = sesion.producto === 'pavos' ? 'Usuario Fortnite' : 'Usuario Roblox';
+          const modal = new ModalBuilder().setCustomId('modal_add_user').setTitle(modalTitle);
+          const input = new TextInputBuilder().setCustomId('username_input').setLabel(modalLabel).setStyle(TextInputStyle.Short).setPlaceholder(sesion.producto === 'regalo' ? 'usuario (Producto)' : sesion.producto === 'grupo' ? 'usuario (1000)' : sesion.producto === 'pavos' ? 'usuario (Cantidad de pavos)' : 'pepeelpollo').setRequired(true);
           modal.addComponents(new ActionRowBuilder().addComponents(input));
           return await interaction.showModal(modal);
         }
         if (interaction.customId === 'user_add_multi') {
-          const modal = new ModalBuilder().setCustomId('modal_add_multi').setTitle('Varios usuarios');
-          const input = new TextInputBuilder().setCustomId('usernames_input').setLabel('Usuarios').setStyle(TextInputStyle.Paragraph).setPlaceholder(sesion.producto === 'regalo' ? 'usuario (nombre del producto)\nusuario (nombre del producto)' : sesion.producto === 'pavos' ? 'usuario (Cantidad de pavos)\nusuario (Cantidad de pavos)' : 'usuario (cantidad)\nusuario (cantidad)\nusuario (cantidad)').setRequired(true);
+          const multiTitle = sesion.producto === 'pavos' ? 'Varios usuarios Fortnite' : 'Varios usuarios';
+          const multiLabel = sesion.producto === 'pavos' ? 'Usuarios Fortnite' : 'Usuarios';
+          const modal = new ModalBuilder().setCustomId('modal_add_multi').setTitle(multiTitle);
+          const input = new TextInputBuilder().setCustomId('usernames_input').setLabel(multiLabel).setStyle(TextInputStyle.Paragraph).setPlaceholder(sesion.producto === 'regalo' ? 'usuario (nombre del producto)\nusuario (nombre del producto)' : sesion.producto === 'pavos' ? 'usuario (Cantidad de pavos)\nusuario (Cantidad de pavos)' : 'usuario (cantidad)\nusuario (cantidad)\nusuario (cantidad)').setRequired(true);
           modal.addComponents(new ActionRowBuilder().addComponents(input));
           return await interaction.showModal(modal);
         }
