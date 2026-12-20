@@ -1114,31 +1114,6 @@ if (interaction.customId === 'eliminar_producto') {
           return;
         }
 
-        if (interaction.customId === 'add_otro_juego') {
-          // Restart from game selection
-          sesion.paso = 'juego';
-          const row = new ActionRowBuilder().addComponents(
-            new ButtonBuilder().setCustomId('open_juego_modal').setLabel('Escribir nombre del juego').setStyle(ButtonStyle.Primary).setEmoji('🎮')
-          );
-          return interaction.reply({
-            content: 'Escribí el nombre del nuevo juego:',
-            components: [row],
-            ephemeral: true
-          });
-        }
-
-        if (interaction.customId === 'add_otro_pase') {
-          // Allow adding another gamepass for the same user
-          const modal = new ModalBuilder().setCustomId('modal_gamepass').setTitle('Otro Gamepass');
-          const input = new TextInputBuilder()
-            .setCustomId('gamepass_input')
-            .setLabel('Nombre y precio del nuevo pase')
-            .setStyle(TextInputStyle.Short)
-            .setRequired(true);
-          modal.addComponents(new ActionRowBuilder().addComponents(input));
-          return await interaction.showModal(modal);
-        }
-
         if (interaction.customId.startsWith('user_')) {
         if (!sesion) return interaction.reply({ content: 'Usá !pagocon primero.', ephemeral: true });
 
@@ -1474,9 +1449,7 @@ if (interaction.customId === 'eliminar_producto') {
           .setFooter({ text: FOOTER });
         const row = new ActionRowBuilder().addComponents(
           new ButtonBuilder().setCustomId('continuar_pedido').setLabel('Continuar pedido').setStyle(ButtonStyle.Success).setEmoji('➡️'),
-          new ButtonBuilder().setCustomId('user_add').setLabel('Agregar otro usuario').setStyle(ButtonStyle.Secondary),
-          new ButtonBuilder().setCustomId('add_otro_pase').setLabel('Otro pase').setStyle(ButtonStyle.Primary),
-          new ButtonBuilder().setCustomId('add_otro_juego').setLabel('Otro juego').setStyle(ButtonStyle.Primary)
+          new ButtonBuilder().setCustomId('user_add').setLabel('Agregar otro usuario').setStyle(ButtonStyle.Secondary)
         );
         return interaction.reply({ embeds: [embed], components: [row] });
       }
