@@ -1721,17 +1721,23 @@ if (interaction.customId === 'eliminar_producto') {
         if (member) cliente = member.user;
       }
 
-      const precioNum = parseFloat(precio.replace(/[^0-9.]/g, '')) || 0;
-      const usdtApprox = precioNum > 100 ? precioNum / 20 : precioNum;
+      // Use real USDT from pending order if available
+      const pedido = pedidosPendientes[referencia] || pedidosPendientes[interaction.channel.name] || {};
+      let usdtReal = pedido.precioUSDT || pedido.dinero || 0;
+      if (!usdtReal) {
+        const precioNum = parseFloat(precio.replace(/[^0-9.]/g, '')) || 0;
+        // Fallback rough estimate only if no stored value
+        usdtReal = precioNum > 100 ? precioNum / 4000 : precioNum;
+      }
 
       const data = compradores[cliente.id] || { robux: 0, dinero: 0, compras: 0 };
-      data.dinero += usdtApprox;
+      data.dinero += usdtReal;
       data.compras += 1;
       data.robux += cantidad;
       compradores[cliente.id] = data;
       await saveCompras();
       await asignarRolComprador(interaction.guild, cliente.id, data.dinero);
-      await saveCompraLog(cliente.id, compra, cantidad, precioStr, referencia, usdtApprox);
+      await saveCompraLog(cliente.id, producto, cantidad, precio, referencia, usdtReal);
 
       const rol = getRolActual(data.dinero);
       const next = getNextRole(data.dinero);
@@ -1765,7 +1771,8 @@ if (interaction.customId === 'eliminar_producto') {
       const referencia = interaction.options.getString('referencia') || interaction.channel.name;
 
       const precioNum = parseFloat(precioStr.replace(/[^0-9.]/g, '')) || 0;
-      const usdtApprox = precioNum > 100 ? precioNum / 20 : precioNum;
+      // For manual, staff should ideally put USDT value, but we estimate better
+      const usdtApprox = precioNum > 1000 ? precioNum / 4000 : precioNum;
 
       const data = compradores[cliente.id] || { robux: 0, dinero: 0, compras: 0 };
       data.dinero += usdtApprox;
