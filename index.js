@@ -1665,31 +1665,38 @@ if (interaction.customId === 'eliminar_producto') {
       if (!resumen) return interaction.editReply('No encontré un mensaje con RESUMEN DE COMPRA en este ticket.');
 
       const text = resumen.content || (resumen.embeds[0] && resumen.embeds[0].description) || '';
-      const clienteMatch = text.match(/Cliente:\s*@?(\S+)/i);
+      const clienteMatch = text.match(/Cliente:\s*<@!?(\d+)>/i) || text.match(/Cliente:\s*@?(\S+)/i);
       const productoMatch = text.match(/Producto:\s*(.+)/i);
       const cantidadMatch = text.match(/Cantidad:\s*([\d,]+)/i);
       const precioMatch = text.match(/Precio:\s*(.+)/i);
       const refMatch = text.match(/Referencia:\s*(.+)/i);
 
-      const clienteName = clienteMatch ? clienteMatch[1] : null;
+      const clienteIdFromText = clienteMatch ? clienteMatch[1] : null;
       const producto = productoMatch ? productoMatch[1].trim() : 'Robux';
       const cantidad = cantidadMatch ? parseInt(cantidadMatch[1].replace(/,/g,'')) : 0;
       const precio = precioMatch ? precioMatch[1].trim() : '0';
       const referencia = refMatch ? refMatch[1].trim() : interaction.channel.name;
 
       let cliente = interaction.user;
-      // Preferir el autor del ticket (quien abrió el canal)
-      if (interaction.channel.topic) {
+      // 1. Preferir el ID del mention en el resumen
+      if (clienteIdFromText && /^\d+$/.test(clienteIdFromText)) {
+        const member = interaction.guild.members.cache.get(clienteIdFromText);
+        if (member) cliente = member.user;
+      }
+      // 2. Si no, el autor del ticket (topic)
+      if (cliente === interaction.user && interaction.channel.topic) {
         const topicMatch = interaction.channel.topic.match(/<@!?(\d+)>/);
         if (topicMatch) {
           const member = interaction.guild.members.cache.get(topicMatch[1]);
           if (member) cliente = member.user;
         }
       }
-      if (clienteName && cliente === interaction.user) {
+      // 3. Fallback por nombre si el texto no era un mention
+      if (cliente === interaction.user && clienteIdFromText && !/^\d+$/.test(clienteIdFromText)) {
+        const name = clienteIdFromText.replace(/^@/, '');
         const member = interaction.guild.members.cache.find(m => 
-          m.user.username.toLowerCase() === clienteName.toLowerCase() || 
-          m.displayName.toLowerCase() === clienteName.toLowerCase()
+          m.user.username.toLowerCase() === name.toLowerCase() || 
+          m.displayName.toLowerCase() === name.toLowerCase()
         );
         if (member) cliente = member.user;
       }
