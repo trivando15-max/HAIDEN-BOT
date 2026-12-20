@@ -1119,7 +1119,7 @@ if (interaction.customId === 'eliminar_producto') {
 
         if (interaction.customId === 'user_add') {
           const modal = new ModalBuilder().setCustomId('modal_add_user').setTitle('Usuario de Roblox');
-          const input = new TextInputBuilder().setCustomId('username_input').setLabel('Usuario Roblox').setStyle(TextInputStyle.Short).setPlaceholder(sesion.producto === 'regalo' ? 'usuario (Producto)' : 'pepeelpollo').setRequired(true);
+          const input = new TextInputBuilder().setCustomId('username_input').setLabel('Usuario Roblox').setStyle(TextInputStyle.Short).setPlaceholder(sesion.producto === 'regalo' ? 'usuario (Producto)' : sesion.producto === 'grupo' ? 'usuario (1000)' : 'pepeelpollo').setRequired(true);
           modal.addComponents(new ActionRowBuilder().addComponents(input));
           return await interaction.showModal(modal);
         }
