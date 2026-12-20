@@ -516,7 +516,7 @@ async function finalizarCompra(channel, userId, sesion) {
     `Cliente: <@${userId}>\n` +
     (sesion.juegos?.length ? `Juegos:\n${sesion.juegos.map(j => `• ${j}`).join('\n')}\n` : '') +
     (sesion.productos?.length ? `Productos:\n${sesion.productos.map(p => `• ${p}`).join('\n')}\n` : '') +
-    (sesion.usuarios?.length ? `Usuarios Roblox:\n${sesion.usuarios.map(u => {
+    (sesion.usuarios?.length ? `${sesion.producto === 'pavos' ? 'Usuarios Fortnite' : 'Usuarios Roblox'}:\n${sesion.usuarios.map(u => {
       const prods = sesion.userProducts?.[u];
       const cant = sesion.cantidades?.[u];
       if (prods?.length) return `• ${u} (${prods.join(', ')})`;
@@ -1430,9 +1430,33 @@ if (interaction.customId === 'eliminar_producto') {
           if (!sesion.userProducts[u]) sesion.userProducts[u] = [];
           sesion.userProducts[u].push(mProd[2]);
         }
+
+        if (!sesion.usuarios) sesion.usuarios = [];
+
+        // Pavos: no Roblox lookup
+        if (sesion.producto === 'pavos') {
+          if (!sesion.usuarios.includes(u)) sesion.usuarios.push(u);
+          if (cant) {
+            if (!sesion.cantidades) sesion.cantidades = {};
+            sesion.cantidades[u] = cant;
+            sesion.cantidad = (sesion.cantidad || 0) + cant;
+          }
+          const embed = new EmbedBuilder()
+            .setColor(0x00ff88)
+            .setAuthor({ name: HEADER })
+            .setTitle('✅ Usuario agregado')
+            .setDescription(`**Fortnite user:** ${u}\n**Pavos:** ${(sesion.cantidades?.[u] || 0).toLocaleString()}`)
+            .setFooter({ text: FOOTER });
+          const row = new ActionRowBuilder().addComponents(
+            new ButtonBuilder().setCustomId('continuar_pedido').setLabel('Continuar pedido').setStyle(ButtonStyle.Success).setEmoji('➡️'),
+            new ButtonBuilder().setCustomId('user_add').setLabel('Agregar otro usuario').setStyle(ButtonStyle.Secondary)
+          );
+          return interaction.reply({ embeds: [embed], components: [row] });
+        }
+
+        // Roblox products
         const data = await getRobloxUserData(u);
         if (!data) return interaction.reply({ content: '❌ Usuario no encontrado.', ephemeral: true });
-        if (!sesion.usuarios) sesion.usuarios = [];
         if (!sesion.usuarios.includes(data.username)) sesion.usuarios.push(data.username);
         if (cant) {
           if (!sesion.cantidades) sesion.cantidades = {};
@@ -1477,8 +1501,24 @@ if (interaction.customId === 'eliminar_producto') {
               addedData.push({ ...d, producto });
             }
           }
+        } else if (sesion.producto === 'pavos') {
+          // Pavos: no Roblox lookup
+          const matches = [...text.matchAll(/([a-zA-Z0-9_]+)\s*\(\s*(\d+)\s*\)/g)];
+          if (!sesion.cantidades) sesion.cantidades = {};
+          let total = 0;
+          for (const m of matches) {
+            const username = m[1];
+            const cant = parseInt(m[2]);
+            if (!sesion.usuarios.includes(username)) {
+              sesion.usuarios.push(username);
+              sesion.cantidades[username] = cant;
+              addedData.push({ username, cant, isPavos: true });
+              total += cant;
+            }
+          }
+          sesion.cantidad = (sesion.cantidad || 0) + total;
         } else {
-          // Formato: usuario (cantidad)
+          // Formato: usuario (cantidad) - Roblox
           const matches = [...text.matchAll(/([a-zA-Z0-9_]+)\s*\(\s*(\d+)\s*\)/g)];
           if (!sesion.cantidades) sesion.cantidades = {};
           let total = 0;
@@ -1503,17 +1543,27 @@ if (interaction.customId === 'eliminar_producto') {
         // Public message per user
         for (const d of addedData) {
           try {
-            const avatar = await getRobloxAvatar(d.id);
-            const embed = new EmbedBuilder()
-              .setColor(0x00ff88)
-              .setAuthor({ name: HEADER })
-              .setThumbnail(avatar)
-              .setTitle('✅ ' + d.username)
-              .setDescription(sesion.producto === 'regalo'
-              ? '**Display Name:** ' + (d.displayName || d.username) + '\n**Producto:** ' + (d.producto || sesion.userProducts?.[d.username]?.join(', ') || 'N/A')
-              : '**Display Name:** ' + (d.displayName || d.username) + '\n**Robux:** ' + (d.cant || sesion.cantidades?.[d.username] || 0).toLocaleString())
-              .setFooter({ text: FOOTER });
-            await interaction.channel.send({ embeds: [embed] });
+            if (d.isPavos) {
+              const embed = new EmbedBuilder()
+                .setColor(0x00ff88)
+                .setAuthor({ name: HEADER })
+                .setTitle('✅ ' + d.username)
+                .setDescription('**Fortnite user:** ' + d.username + '\n**Pavos:** ' + (d.cant || 0).toLocaleString())
+                .setFooter({ text: FOOTER });
+              await interaction.channel.send({ embeds: [embed] });
+            } else {
+              const avatar = await getRobloxAvatar(d.id);
+              const embed = new EmbedBuilder()
+                .setColor(0x00ff88)
+                .setAuthor({ name: HEADER })
+                .setThumbnail(avatar)
+                .setTitle('✅ ' + d.username)
+                .setDescription(sesion.producto === 'regalo'
+                ? '**Display Name:** ' + (d.displayName || d.username) + '\n**Producto:** ' + (d.producto || sesion.userProducts?.[d.username]?.join(', ') || 'N/A')
+                : '**Display Name:** ' + (d.displayName || d.username) + '\n**Robux:** ' + (d.cant || sesion.cantidades?.[d.username] || 0).toLocaleString())
+                .setFooter({ text: FOOTER });
+              await interaction.channel.send({ embeds: [embed] });
+            }
           } catch (err) {
             await interaction.channel.send('✅ ' + d.username);
           }
