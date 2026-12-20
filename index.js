@@ -334,7 +334,7 @@ async function calcularPrecio(paisKey, cantidad, producto, tipo = 'producto_a_di
     if (paisKey === 'panama' || paisKey === 'ecuador') {
       totalUSDT *= 1.08;
     } else if (paisKey === 'venezuela') {
-      totalUSDT *= 1.13;
+      totalUSDT *= 1.10;
     } else if (paisKey === 'argentina') {
       totalUSDT *= 1.035;
     } else if (paisKey === 'ltc') {
@@ -370,7 +370,7 @@ async function calcularPrecio(paisKey, cantidad, producto, tipo = 'producto_a_di
     if (paisKey === 'panama' || paisKey === 'ecuador') {
       dineroUSDT /= 1.08;
     } else if (paisKey === 'venezuela') {
-      dineroUSDT /= 1.13;
+      dineroUSDT /= 1.10;
     } else if (paisKey === 'argentina') {
       dineroUSDT /= 1.035;
     } else if (paisKey === 'ltc') {
