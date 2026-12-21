@@ -1125,11 +1125,40 @@ if (interaction.customId === 'eliminar_producto') {
         if (!sesion) return interaction.reply({ content: 'Usá !pagocon primero.', ephemeral: true });
 
         if (interaction.customId === 'user_add') {
-          const modalTitle = sesion.producto === 'pavos' ? 'Usuario de Fortnite' : 'Usuario de Roblox';
-          const modalLabel = sesion.producto === 'pavos' ? 'Usuario Fortnite' : 'Usuario Roblox';
+          const isPavos = sesion.producto === 'pavos';
+          const isRegalo = sesion.producto === 'regalo';
+          const modalTitle = isPavos ? 'Usuario de Fortnite' : 'Usuario de Roblox';
           const modal = new ModalBuilder().setCustomId('modal_add_user').setTitle(modalTitle);
-          const input = new TextInputBuilder().setCustomId('username_input').setLabel(modalLabel).setStyle(TextInputStyle.Short).setPlaceholder(sesion.producto === 'regalo' ? 'usuario (Producto)' : sesion.producto === 'grupo' ? 'usuario (1000)' : sesion.producto === 'pavos' ? 'usuario (Cantidad de pavos)' : 'pepeelpollo').setRequired(true);
-          modal.addComponents(new ActionRowBuilder().addComponents(input));
+
+          if (isPavos || isRegalo) {
+            // Keep single field for pavos and regalo
+            const modalLabel = isPavos ? 'Usuario Fortnite' : 'Usuario Roblox';
+            const input = new TextInputBuilder()
+              .setCustomId('username_input')
+              .setLabel(modalLabel)
+              .setStyle(TextInputStyle.Short)
+              .setPlaceholder(isPavos ? 'usuario (Cantidad de pavos)' : 'usuario (Producto)')
+              .setRequired(true);
+            modal.addComponents(new ActionRowBuilder().addComponents(input));
+          } else {
+            // Two fields for grupo, gamepass, plus
+            const userInput = new TextInputBuilder()
+              .setCustomId('username_input')
+              .setLabel('Usuario de Roblox')
+              .setStyle(TextInputStyle.Short)
+              .setPlaceholder('Ejemplo: pepeelpollo')
+              .setRequired(true);
+            const cantInput = new TextInputBuilder()
+              .setCustomId('cantidad_input')
+              .setLabel('Cantidad de Robux')
+              .setStyle(TextInputStyle.Short)
+              .setPlaceholder('Ejemplo: 1000')
+              .setRequired(true);
+            modal.addComponents(
+              new ActionRowBuilder().addComponents(userInput),
+              new ActionRowBuilder().addComponents(cantInput)
+            );
+          }
           return await interaction.showModal(modal);
         }
         if (interaction.customId === 'user_add_multi') {
@@ -1232,12 +1261,18 @@ if (interaction.customId === 'eliminar_producto') {
             components: [row]
           });
         }
-        const formato = prod === 'pavos' ? 'usuario (pavos)' : 'usuario (robux)';
-        const ejemplo = prod === 'pavos' ? 'usuario (Cantidad de pavos)' : 'usuario (cantidad)';
         const base = getPrecioBase(prod, 1000);
         const unidad = prod === 'pavos' ? 'Pavos' : 'Robux';
+        let instruccion = '';
+        if (prod === 'pavos') {
+          instruccion = 'Agregá los usuarios en formato: **usuario (pavos)**\nEjemplo: usuario (Cantidad de pavos)';
+        } else if (prod === 'regalo') {
+          instruccion = 'Agregá los usuarios en formato: **usuario (Producto)**\nEjemplo: usuario (Producto)';
+        } else {
+          instruccion = 'Tocá **Agregar usuario** y completá los dos campos:\n• **Usuario de Roblox**\n• **Cantidad de Robux**';
+        }
         return interaction.update({
-          content: EMOJI_VERI + ' Producto: **' + producto.nombre + '**\n**Precio base:** `' + base + ' USDT / 1.000 ' + unidad + '`\n\nAgregá los usuarios en formato: **' + formato + '**\nEjemplo: ' + ejemplo,
+          content: EMOJI_VERI + ' Producto: **' + producto.nombre + '**\n**Precio base:** `' + base + ' USDT / 1.000 ' + unidad + '`\n\n' + instruccion,
           components: [userRow]
         });
       }
@@ -1435,14 +1470,24 @@ if (interaction.customId === 'eliminar_producto') {
         let raw = interaction.fields.getTextInputValue('username_input').trim();
         let u = raw;
         let cant = null;
-        const mNum = raw.match(/^([a-zA-Z0-9_]+)\s*\(\s*(\d+)\s*\)$/);
-        const mProd = raw.match(/^([a-zA-Z0-9_]+)\s*\(\s*([^)]+)\s*\)$/);
-        if (mNum) { u = mNum[1]; cant = parseInt(mNum[2]); }
-        else if (mProd && sesion.producto === 'regalo') { 
-          u = mProd[1]; 
-          if (!sesion.userProducts) sesion.userProducts = {};
-          if (!sesion.userProducts[u]) sesion.userProducts[u] = [];
-          sesion.userProducts[u].push(mProd[2]);
+
+        // Try to get separate cantidad field (for grupo/gamepass/plus)
+        try {
+          const cantRaw = interaction.fields.getTextInputValue('cantidad_input');
+          if (cantRaw) cant = parseInt(cantRaw.replace(/[^0-9]/g, '')) || null;
+        } catch {}
+
+        // Fallback: parse from single field (pavos / regalo / old style)
+        if (!cant) {
+          const mNum = raw.match(/^([a-zA-Z0-9_]+)\s*\(\s*(\d+)\s*\)$/);
+          const mProd = raw.match(/^([a-zA-Z0-9_]+)\s*\(\s*([^)]+)\s*\)$/);
+          if (mNum) { u = mNum[1]; cant = parseInt(mNum[2]); }
+          else if (mProd && sesion.producto === 'regalo') { 
+            u = mProd[1]; 
+            if (!sesion.userProducts) sesion.userProducts = {};
+            if (!sesion.userProducts[u]) sesion.userProducts[u] = [];
+            sesion.userProducts[u].push(mProd[2]);
+          }
         }
 
         if (!sesion.usuarios) sesion.usuarios = [];
