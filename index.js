@@ -526,6 +526,7 @@ async function finalizarCompra(channel, userId, sesion) {
     }).join('\n')}\n` : '') +
     `Producto: ${producto.nombre}\n` +
     `Cantidad: ${sesion.cantidad.toLocaleString()} ${sesion.producto === 'pavos' ? 'Pavos' : 'Robux'}\n` +
+    `Precio base: ${getPrecioBase(sesion.producto, sesion.cantidad)} USDT / 1.000\n` +
     (sesion.juego ? `Juego: ${sesion.juego}\n` : '') +
     `País: ${pais.nombre}\n` +
     `Precio: ${precioTexto}\n` +
@@ -953,24 +954,29 @@ _ _   ✦     .     　⁺ 　 .     ✧     .     　⁺ 　 .     ⊹       . 
 });
 
 
-async function crearEmbedPrecio(paisKey, cantidad, tipo) {
+async function crearEmbedPrecio(paisKey, cantidad, tipo, metodo = 'grupo') {
   const pais = PAISES[paisKey];
   if (!pais) return null;
   const dir = tipo === 'dinero_a_producto' ? 'dinero_a_producto' : 'producto_a_dinero';
-  const resultado = await calcularPrecio(paisKey, cantidad, 'grupo', dir);
+  const resultado = await calcularPrecio(paisKey, cantidad, metodo, dir);
   if (!resultado) return null;
+  const base = getPrecioBase(metodo, cantidad);
+  const metodoNombre = METODOS_ROBUX[metodo]?.nombre || metodo;
+  const unidad = metodo === 'pavos' ? 'Pavos' : 'Robux';
   const embed = new EmbedBuilder()
     .setColor(0x00ff88)
     .setAuthor({ name: HEADER })
     .setDescription(
       '# ' + pais.flag + ' ' + pais.nombre + '\n' +
+      '**Método:** ' + metodoNombre + '\n' +
+      '**Precio base:** `' + base + ' USDT / 1.000`\n\n' +
       (dir === 'producto_a_dinero' 
-        ? '**Cantidad:**\n`' + cantidad.toLocaleString() + ' Robux`\n\n**Precio total:**\n# `' + resultado.total.toFixed(2) + ' ' + pais.moneda + '`\n\n'
-        : '**Dinero:**\n`' + cantidad.toLocaleString() + ' ' + pais.moneda + '`\n\n**Robux que podés recibir:**\n# `' + resultado.productoCantidad.toLocaleString() + ' Robux`\n\n'
+        ? '**Cantidad:**\n`' + cantidad.toLocaleString() + ' ' + unidad + '`\n\n**Precio total:**\n# `' + resultado.total.toFixed(2) + ' ' + pais.moneda + '`\n\n'
+        : '**Dinero:**\n`' + cantidad.toLocaleString() + ' ' + pais.moneda + '`\n\n**' + unidad + ' que podés recibir:**\n# `' + resultado.productoCantidad.toLocaleString() + ' ' + unidad + '`\n\n'
       ) +
-      '**Tarifa:** `' + resultado.tarifa.toFixed(2) + ' ' + pais.moneda + ' / 1.000 Robux`\n\n' +
+      '**Tarifa:** `' + resultado.tarifa.toFixed(2) + ' ' + pais.moneda + ' / 1.000 ' + unidad + '`\n\n' +
       '━━━━━━━━━━━━━━━━━━━━\n' +
-      '**Haiden Store**\n_Cotización automática de Robux_'
+      '**Haiden Store**\n_Cotización automática_'
     )
     .setFooter({ text: FOOTER });
   return embed;
@@ -1220,15 +1226,18 @@ if (interaction.customId === 'eliminar_producto') {
           const row = new ActionRowBuilder().addComponents(
             new ButtonBuilder().setCustomId('open_regalo_form').setLabel('Agregar producto').setStyle(ButtonStyle.Primary).setEmoji('🎮')
           );
+          const baseRegalo = getPrecioBase('regalo', 1000);
           return interaction.update({
-            content: EMOJI_VERI + ' Producto: **' + producto.nombre + '**\n\nPrimero escribí el **Producto (Robux)** y su **juego de origen**:',
+            content: EMOJI_VERI + ' Producto: **' + producto.nombre + '**\n**Precio base:** `' + baseRegalo + ' USDT / 1.000 Robux`\n\nPrimero escribí el **Producto (Robux)** y su **juego de origen**:',
             components: [row]
           });
         }
         const formato = prod === 'pavos' ? 'usuario (pavos)' : 'usuario (robux)';
         const ejemplo = prod === 'pavos' ? 'usuario (Cantidad de pavos)' : 'usuario (cantidad)';
+        const base = getPrecioBase(prod, 1000);
+        const unidad = prod === 'pavos' ? 'Pavos' : 'Robux';
         return interaction.update({
-          content: EMOJI_VERI + ' Producto: **' + producto.nombre + '**\n\nAgregá los usuarios en formato: **' + formato + '**\nEjemplo: ' + ejemplo,
+          content: EMOJI_VERI + ' Producto: **' + producto.nombre + '**\n**Precio base:** `' + base + ' USDT / 1.000 ' + unidad + '`\n\nAgregá los usuarios en formato: **' + formato + '**\nEjemplo: ' + ejemplo,
           components: [userRow]
         });
       }
@@ -1686,10 +1695,11 @@ if (interaction.customId === 'eliminar_producto') {
     }
 
     if (interaction.commandName === 'precio') {
-      const tipo = interaction.options.getString('tipo') || 'a_robux';
+      const tipo = interaction.options.getString('tipo') || 'producto_a_dinero';
       const cantidad = interaction.options.getNumber('cantidad');
       const pais = interaction.options.getString('pais');
-      const embed = await crearEmbedPrecio(pais, cantidad, tipo);
+      const metodo = interaction.options.getString('metodo') || 'grupo';
+      const embed = await crearEmbedPrecio(pais, cantidad, tipo, metodo);
       if (!embed) return interaction.editReply('País no válido.');
       return interaction.editReply({ embeds: [embed] });
     }
