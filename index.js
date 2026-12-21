@@ -51,7 +51,8 @@ const PAY_METHODS = {
   nicaragua: ['BancoLAFISE'],
   panama: ['Yappy'],
   ecuador: ['BancoGuayaquil'],
-  chile: ['BancoFalabella', 'BancoEstado']
+  chile: ['BancoFalabella', 'BancoEstado'],
+  uruguay: ['Prex']
 };
 
 const GROUPS = [
@@ -83,7 +84,7 @@ const PAISES = {
   argentina:       { nombre: 'Argentina',           flag: '🇦🇷', moneda: 'ARS',  fiat: 'ARS', datos: 'Mercado Pago / Transferencia' },
   chile:           { nombre: 'Chile',               flag: '🇨🇱', moneda: 'CLP',  fiat: 'CLP', datos: 'Banco Estado / Santander' },
   ecuador:         { nombre: 'Ecuador',             flag: '🇪🇨', moneda: 'USD',  fiat: null, datos: 'Banco Guayaquil' },
-  uruguay:         { nombre: 'Uruguay',             flag: '🇺🇾', moneda: 'UYU',  fiat: null, datos: 'Prex' },
+  uruguay:         { nombre: 'Uruguay',             flag: '🇺🇾', moneda: 'UYU',  fiat: 'UYU', datos: 'Prex' },
   europa:          { nombre: 'Europa',              flag: '🇪🇺', moneda: 'EUR',  fiat: null, datos: 'Bizum / Transferencia' },
   panama:          { nombre: 'Panamá',              flag: '🇵🇦', moneda: 'USD',  fiat: null, datos: 'Yappy' },
   eeuu:            { nombre: 'United States',       flag: '🇺🇸', moneda: 'USD',  fiat: null, datos: 'Zelle / CashApp / Chime / Venmo / Bank Transfer' },
@@ -331,7 +332,7 @@ async function calcularPrecio(paisKey, cantidad, producto, tipo = 'producto_a_di
   if (tipo === 'producto_a_dinero') {
     totalUSDT = (cantidad / 1000) * precioBase;
 
-    if (paisKey === 'panama' || paisKey === 'ecuador') {
+    if (paisKey === 'panama' || paisKey === 'ecuador' || paisKey === 'uruguay') {
       totalUSDT *= 1.08;
     } else if (paisKey === 'venezuela') {
       totalUSDT *= 1.08;
@@ -367,7 +368,7 @@ async function calcularPrecio(paisKey, cantidad, producto, tipo = 'producto_a_di
       dineroUSDT = cantidad / 0.93;
     }
 
-    if (paisKey === 'panama' || paisKey === 'ecuador') {
+    if (paisKey === 'panama' || paisKey === 'ecuador' || paisKey === 'uruguay') {
       dineroUSDT /= 1.08;
     } else if (paisKey === 'venezuela') {
       dineroUSDT /= 1.08;
