@@ -1789,22 +1789,36 @@ if (interaction.customId === 'eliminar_producto') {
       const precio = precioMatch ? precioMatch[1].trim() : '0';
       const referencia = refMatch ? refMatch[1].trim() : interaction.channel.name;
 
-      let cliente = interaction.user;
-      // 1. Preferir el ID del mention en el resumen
+      // Use real USDT and userId from pending order if available
+      const pedido = pedidosPendientes[referencia] || pedidosPendientes[interaction.channel.name] || {};
+
+      let cliente = null;
+      // 1. ID del mention en el resumen
       if (clienteIdFromText && /^\d+$/.test(clienteIdFromText)) {
-        const member = interaction.guild.members.cache.get(clienteIdFromText);
-        if (member) cliente = member.user;
+        try {
+          const member = await interaction.guild.members.fetch(clienteIdFromText);
+          if (member) cliente = member.user;
+        } catch {}
       }
-      // 2. Si no, el autor del ticket (topic)
-      if (cliente === interaction.user && interaction.channel.topic) {
+      // 2. userId guardado en pedidosPendientes
+      if (!cliente && pedido.userId) {
+        try {
+          const member = await interaction.guild.members.fetch(pedido.userId);
+          if (member) cliente = member.user;
+        } catch {}
+      }
+      // 3. Autor del ticket (topic)
+      if (!cliente && interaction.channel.topic) {
         const topicMatch = interaction.channel.topic.match(/<@!?(\d+)>/);
         if (topicMatch) {
-          const member = interaction.guild.members.cache.get(topicMatch[1]);
-          if (member) cliente = member.user;
+          try {
+            const member = await interaction.guild.members.fetch(topicMatch[1]);
+            if (member) cliente = member.user;
+          } catch {}
         }
       }
-      // 3. Fallback por nombre si el texto no era un mention
-      if (cliente === interaction.user && clienteIdFromText && !/^\d+$/.test(clienteIdFromText)) {
+      // 4. Fallback por nombre
+      if (!cliente && clienteIdFromText && !/^\d+$/.test(clienteIdFromText)) {
         const name = clienteIdFromText.replace(/^@/, '');
         const member = interaction.guild.members.cache.find(m => 
           m.user.username.toLowerCase() === name.toLowerCase() || 
@@ -1812,9 +1826,8 @@ if (interaction.customId === 'eliminar_producto') {
         );
         if (member) cliente = member.user;
       }
-
-      // Use real USDT from pending order if available
-      const pedido = pedidosPendientes[referencia] || pedidosPendientes[interaction.channel.name] || {};
+      // 5. Último recurso: quien ejecutó el comando
+      if (!cliente) cliente = interaction.user;
       let usdtReal = pedido.precioUSDT || pedido.dinero || 0;
       if (!usdtReal) {
         const precioNum = parseFloat(precio.replace(/[^0-9.]/g, '')) || 0;
