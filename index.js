@@ -1130,14 +1130,31 @@ if (interaction.customId === 'eliminar_producto') {
           const modalTitle = isPavos ? 'Usuario de Fortnite' : 'Usuario de Roblox';
           const modal = new ModalBuilder().setCustomId('modal_add_user').setTitle(modalTitle);
 
-          if (isPavos || isRegalo) {
-            // Keep single field for pavos and regalo
-            const modalLabel = isPavos ? 'Usuario Fortnite' : 'Usuario Roblox';
+          if (isPavos) {
+            // Two fields for Fortnite Pavos
+            const userInput = new TextInputBuilder()
+              .setCustomId('username_input')
+              .setLabel('Usuario de Fortnite')
+              .setStyle(TextInputStyle.Short)
+              .setPlaceholder('Ejemplo: MiUsuarioFortnite')
+              .setRequired(true);
+            const cantInput = new TextInputBuilder()
+              .setCustomId('cantidad_input')
+              .setLabel('Cantidad de pavos')
+              .setStyle(TextInputStyle.Short)
+              .setPlaceholder('Ejemplo: 1000')
+              .setRequired(true);
+            modal.addComponents(
+              new ActionRowBuilder().addComponents(userInput),
+              new ActionRowBuilder().addComponents(cantInput)
+            );
+          } else if (isRegalo) {
+            // Single field for regalo
             const input = new TextInputBuilder()
               .setCustomId('username_input')
-              .setLabel(modalLabel)
+              .setLabel('Usuario Roblox')
               .setStyle(TextInputStyle.Short)
-              .setPlaceholder(isPavos ? 'usuario (Cantidad de pavos)' : 'usuario (Producto)')
+              .setPlaceholder('usuario (Producto)')
               .setRequired(true);
             modal.addComponents(new ActionRowBuilder().addComponents(input));
           } else {
@@ -1265,7 +1282,7 @@ if (interaction.customId === 'eliminar_producto') {
         const unidad = prod === 'pavos' ? 'Pavos' : 'Robux';
         let instruccion = '';
         if (prod === 'pavos') {
-          instruccion = 'Agregá los usuarios en formato: **usuario (pavos)**\nEjemplo: usuario (Cantidad de pavos)';
+          instruccion = 'Tocá **Agregar usuario** y completá los dos campos:\n• **Usuario de Fortnite**\n• **Cantidad de pavos**';
         } else if (prod === 'regalo') {
           instruccion = 'Agregá los usuarios en formato: **usuario (Producto)**\nEjemplo: usuario (Producto)';
         } else {
